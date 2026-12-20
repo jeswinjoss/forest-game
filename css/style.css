@@ -137,3 +137,10 @@ body.inlobby #qb{display:none!important}html,body{height:100dvh}
 #qc.ready{animation:pl 1.4s infinite;border-color:var(--ac)}#qc.ready .bd{display:block}
 .cl{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--bd);border-radius:10px;margin:5px 0;background:#12281a;font-size:13px}
 .cl b{margin-left:auto;color:var(--mut);font-size:12px}.cl.ok{border-color:#3f9a3a}.cl.ok b{color:#8fd16a}
+
+/* ---------- v12: Town hub, seasons ---------- */
+#qh.ready .bd{display:block}#qh.ready{animation:pl 1.4s infinite;border-color:var(--ac)}
+#qh .gi{width:18px;height:18px}
+.tk.sea .gi{width:34px;height:34px}.tk .gi{width:22px;height:22px}.tk.sea small{font-weight:400}
+.tk button{min-height:34px}
+.seg{margin:6px 0 4px}
