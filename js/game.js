@@ -15,14 +15,15 @@ apt:{n:'Apartments',e:'🏢',u:5,c:{wood:300,stone:200,gold:80},t:600,h:25},
 bank:{n:'Bank',e:'🏦',u:5,c:{wood:400,stone:300,gold:150},t:900,pr:['gold',22]},
 slope:{n:'Stone Slope',e:'🧱',u:2,c:{stone:10},t:2,el:1}};
 const HT=[20,150,900,5400,21600,64800],HP=[4,10,25,60,130,260],ERA=['Camp','Hamlet','Village','Town','Large Town','City','Metropolis'];
-const Q=[['Tap 5 trees to collect logs',()=>(g.chop|0)>=5,{wood:15}],['Build a Tent so the boy can shelter',()=>cnt('tent')>=1,{wood:20,food:10}],['Build a Lumber Camp',()=>cnt('lumber')>=1,{wood:40}],['Build 2 Tents',()=>cnt('tent')>=2,{wood:40}],['Reach 5 population',()=>g.pop>=5,{food:30}],['Upgrade the Town Hall to level 2',()=>hl()>=2,{wood:100}],['Build a Farm',()=>cnt('farm')>=1,{stone:40}],['Build a Market',()=>cnt('market')>=1,{gold:30}],['Reach 25 population',()=>g.pop>=25,{gold:60}],['Build a Watchtower (wolves prowl at night)',()=>cnt('tower')>=1,{stone:50}],['Town Hall level 4: a real town',()=>hl()>=4,{gold:150}],['Reach 100 population',()=>g.pop>=100,{gold:300}],['Town Hall level 6: a city!',()=>hl()>=6,{gold:1000}],['Reach 250 population',()=>g.pop>=250,{gold:2000}],['Town Hall level 7: a Metropolis!',()=>hl()>=7,{gold:5000}]];
+const Q=[['Tap 5 trees to collect logs',()=>(g.chop|0)>=5,{wood:15}],['Build a Tent so the boy can shelter',()=>cnt('tent')>=1,{wood:20,food:10}],['Publish your first ad to find tenants',()=>(g.ads|0)>=1,{wood:25}],['Welcome 2 tenants (population 3)',()=>g.pop>=3,{gold:20}],['Build a Lumber Camp',()=>cnt('lumber')>=1,{wood:40}],['Build 2 Tents',()=>cnt('tent')>=2,{wood:40}],['Reach 5 population',()=>g.pop>=5,{food:30}],['Upgrade the Town Hall to level 2',()=>hl()>=2,{wood:100}],['Build a Farm',()=>cnt('farm')>=1,{stone:40}],['Build a Market',()=>cnt('market')>=1,{gold:30}],['Reach 25 population',()=>g.pop>=25,{gold:60}],['Build a Watchtower (wolves prowl at night)',()=>cnt('tower')>=1,{stone:50}],['Town Hall level 4: a real town',()=>hl()>=4,{gold:150}],['Reach 100 population',()=>g.pop>=100,{gold:300}],['Town Hall level 6: a city!',()=>hl()>=6,{gold:1000}],['Reach 250 population',()=>g.pop>=250,{gold:2000}],['Town Hall level 7: a Metropolis!',()=>hl()>=7,{gold:5000}]];
 let g,sel=null,info=null,last=Date.now(),rm=0,tt,mute=0,ac,lh=1;
 function rnd(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function fresh(){const r=rnd(7),m=[];for(let i=0;i<N*N;i++){const x=i%N,y=i/N|0;m.push(Math.max(Math.abs(x-8),Math.abs(y-8))<=2?0:(r()<.62?1:0))}
-m[8*N+8]={k:'hall',l:1,d:0,u:0};return{t:0,real:Date.now(),res:{wood:10,stone:0,food:25,gold:0},pop:1,m,q:0,v:2,chop:0,ch:null,nc:90000}}
+m[8*N+8]={k:'hall',l:1,d:0,u:0};return{t:0,real:Date.now(),res:{wood:10,stone:0,food:25,gold:0},pop:1,m,q:0,v:3,chop:0,rent:0,ads:0,ad:null,ch:null,nc:90000}}
 let hasSave=false;try{const s=localStorage.getItem('forestRealm1');if(s){g=JSON.parse(s);hasSave=true}}catch(e){}
 if(!g||!g.m)g=fresh();
 if(!g.v){g.v=2;g.q=(g.q|0)+2;g.chop=g.chop|0}
+if(g.v<3){if(g.q>=2)g.q+=2;g.v=3;g.rent=g.rent||0;g.ads=g.ads|0;g.ad=null}
 const hl=()=>g.m.find(o=>o&&o.k=='hall').l,cnt=k=>g.m.filter(o=>o&&o.k==k&&!o.d).length;
 const bz=()=>g.m.filter(o=>o&&o.k&&(o.d||o.u)).length,bt=()=>1+(hl()>=3)+(hl()>=5),wp=i=>[i%N-7.5,(i/N|0)-7.5];
 function cst(k,l){const o={};if(k=='hall'){o.wood=Math.round(100*Math.pow(2.3,l-1));if(l>1)o.stone=Math.round(50*Math.pow(2.3,l-2));if(l>2)o.gold=Math.round(30*Math.pow(2.3,l-3));return o}
@@ -30,11 +31,15 @@ const m=l?Math.pow(1.8,l):1;for(const r in B[k].c)o[r]=Math.round(B[k].c[r]*m);r
 const tm=(k,l)=>k=='hall'?HT[l-1]:(l?B[k].t*Math.pow(2.2,l):B[k].t),mu=l=>1+.7*(l-1);
 function cap(){let c=250*Math.pow(2,hl()-1);g.m.forEach(o=>{if(o&&o.k=='ware'&&!o.d)c+=B.ware.w*o.l});return c}
 function housing(){let h=0;g.m.forEach(o=>{if(!o||o.d||o===1)return;if(o.k=='hall')h+=o.l;else if(B[o.k].h)h+=B[o.k].h*mu(o.l)|0});return h}
+const RENT=()=>1+.2*hl(),ADT=120000,AGAP=9000;let note='';
+const beds=()=>Math.max(0,housing()-1),ten=()=>Math.max(0,(g.pop|0)-1),vac=()=>Math.max(0,housing()-(g.pop|0)),adCost=()=>g.ads?2+vac():0;
 function step(s){g.t+=s*1000;
 g.m.forEach(o=>{if(!o||o===1)return;if(o.d&&g.t>=o.d)o.d=0;if(o.u&&g.t>=o.u){o.l++;o.u=0}});
 g.m.forEach(o=>{if(!o||o===1||o.d)return;const p=B[o.k].pr;if(p){const r=p[1]*mu(o.l);o.s=Math.min((o.s||0)+r*s/60,r*30)}});
-g.res.gold+=.4*g.pop*s/60;g.res.food-=.8*g.pop*(cnt('tent')?1:2)*s/60;const c=cap();for(const r of RS)g.res[r]=Math.min(c,g.res[r]);
-if(g.res.food<=0){g.res.food=0;g.pop=Math.max(2,g.pop-s/20)}else{const h=housing();if(g.pop<h)g.pop=Math.min(h,g.pop+s/12)}
+{const tn=Math.max(0,g.pop-1),mx=Math.max(20,tn*RENT()*180);if(g.rent<mx)g.rent=Math.min(mx,g.rent+tn*RENT()*s/60)}g.res.food-=.8*g.pop*(cnt('tent')?1:2)*s/60;const c=cap();for(const r of RS)g.res[r]=Math.min(c,g.res[r]);
+if(g.res.food<=0){g.res.food=0;g.pop=Math.max(1,g.pop-s/20)}{const h=housing();if(g.pop>h)g.pop=h}
+if(g.ad){const a=g.ad;let v=housing()-(g.pop|0);while(v>=1&&g.t>=a.nx&&a.nx<a.e){g.pop=(g.pop|0)+1;a.n++;v--;a.nx+=AGAP}
+if(v<1||g.t>=a.e){note=a.n?'📢 Ad finished: '+a.n+' new tenant'+(a.n>1?'s':'')+' moved in':'📢 Ad ended, no takers this time';g.ad=null}}
 if(g.ch&&g.t>g.ch.e)g.ch=null;
 if(!g.ch&&g.t>=g.nc){const fr=[];g.m.forEach((o,i)=>o===0&&fr.push(i));if(fr.length)g.ch={i:fr[Math.random()*fr.length|0],e:g.t+300000};g.nc=g.t+(150+Math.random()*150)*1000}}
 function adv(dt){while(dt>0){const s=Math.min(dt,60);step(s);dt-=s}}
@@ -46,6 +51,8 @@ function snd(fr,d=.12,ty='sine'){if(mute)return;try{ac=ac||new(window.AudioConte
 function pop(t,x,z){const v=new THREE.Vector3(x,1,z).project(cam),e=document.createElement('div');e.className='pp';e.textContent=t;e.style.left=(v.x+1)/2*W.clientWidth+'px';e.style.top=(1-v.y)/2*W.clientHeight+'px';W.appendChild(e);setTimeout(()=>e.remove(),1200)}
 function place(i){const b=B[sel];if(hl()<b.u)return;if(sel!='tent'&&!cnt('tent')){toast('Build a tent first. Shelter keeps the boy alive');sel=null;draw();return}if(bz()>=bt()){toast('All builders are busy');return}const c=cst(sel,0);if(!afford(c)){toast('Not enough resources');snd(180);return}
 pay(c);g.m[i]={k:sel,l:1,d:g.t+tm(sel,0)*1000,u:0,s:0};snd(330);const[x,z]=wp(i);pop('🔨',x,z)}
+function pubAd(){if(g.ad){toast('An ad is already running');return}if(vac()<1){toast('No free beds. Build or upgrade tents');return}const c=adCost();if(g.res.gold<c){toast('Need '+c+' 🪙 to publish the ad');snd(180);return}g.res.gold-=c;g.ads=(g.ads|0)+1;g.ad={e:g.t+ADT,nx:g.t+4000,n:0};snd(520,.2);toast('📢 Ad published online! Tenants will start arriving');draw()}
+function getRent(){const a=Math.min(g.rent|0,cap()-g.res.gold|0);if(a<1){toast(g.rent>=1?'Storage full. Build a Warehouse':'No rent to collect yet');return}g.res.gold+=a;g.rent-=a;snd(520,.1);toast('Collected '+a+' 🪙 rent');draw()}
 function collect(i){const o=g.m[i],p=B[o.k].pr,a=Math.min(o.s|0,cap()-g.res[p[0]]|0);if(a<1){toast('Storage full. Build a Warehouse or upgrade the Hall');return}
 g.res[p[0]]+=a;o.s-=a;const[x,z]=wp(i);pop('+'+a+' '+RI[p[0]],x,z);snd(520,.1)}
 function tap(i){const o=g.m[i];
@@ -63,6 +70,8 @@ function claim(){const q=Q[g.q];if(!q||!q[0]||!q[1]())return;for(const r in q[2]
 function draw(){const c=cap(),q=Q[g.q];
 $('hud').innerHTML=`<div id="era"><span>🏕️ ${ERA[hl()-1]} · Hall L${hl()}${cnt('tent')?'':' · 🥶 No shelter'}</span><span>👥 ${g.pop|0}/${housing()} · 🔨 ${bt()-bz()}/${bt()} <button id="mt">${mute?'🔇':'🔊'}</button></span></div>`+RS.map(r=>`<div class="r">${RI[r]} ${g.res[r]|0}<small>/${c}</small></div>`).join('');
 $('quest').innerHTML=q?`<span>🎯 ${q[0]}</span>`+(q[1]()?`<button class="p" onclick="claim()">Claim ${chips(q[2]).replace(/class="no"/g,'')}</button>`:''):'<span>🏆 All goals complete. Keep growing!</span>';
+if(note){toast(note);note=''}
+{const bd=beds(),tn=ten(),R=g.rent|0;$('tn').innerHTML=!cnt('tent')?'':`<span>🧑‍🤝‍🧑 Tenants ${tn}/${bd} beds · rent +${(tn*RENT()).toFixed(1)}🪙/min</span>`+(R>=1?`<button class="p" onclick="getRent()">Collect ${R} 🪙</button>`:'')+(g.ad?`<span class="cost">📢 Ad live ${f((g.ad.e-g.t)/1000)} · ${g.ad.n} arrived</span>`:vac()>0?`<button onclick="pubAd()">📢 Publish ad · ${adCost()?adCost()+' 🪙':'free'}</button>`:'<span class="cost">Fully booked. Build more tents</span>')}
 const o=info!=null&&g.m[info];if(o&&o!==1)bottomInfo();else{info=null;bottomPal()}sync3d()}
 function bottomPal(){$('bot').innerHTML=(sel?`<div style="margin-bottom:4px">Placing <b>${B[sel].n}</b> · tap grass · <a href="#" style="color:var(--ac)" onclick="sel=null;draw();return false">cancel</a></div>`:'<div class="cost" style="margin-bottom:4px">'+(cnt('tent')?'':'You are alone in the forest. Tap trees for logs, then build a tent. ')+'Tap trees to clear them. Tap a building to collect or upgrade. Look for treasure chests!</div>')+
 '<div id="pal">'+Object.keys(B).filter(k=>k!='hall').map(k=>{const b=B[k],nt=k!='tent'&&!cnt('tent'),lk=hl()<b.u||nt;return`<button class="b ${lk?'l':''} ${sel==k?'on':''}" data-k="${k}"><div>${b.e}</div>${b.n}<div class="cost" style="font-size:10px">${lk?(nt?'🔒 Tent first':'🔒 Hall L'+b.u):chips(cst(k,0))}</div></button>`}).join('')+'</div>'}
