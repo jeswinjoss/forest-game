@@ -1,0 +1,1 @@
+window.onerror=function(m,s,l){var d=document.createElement('pre');d.style.cssText='position:fixed;top:0;left:0;right:0;background:#fff;color:#c00;z-index:99;padding:8px;white-space:pre-wrap;font-size:12px';d.textContent='Error: '+m+' (line '+l+')';document.body.appendChild(d)};
