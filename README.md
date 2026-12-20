@@ -23,6 +23,11 @@ Upload the whole folder to any static host:
 - js/scene.js: three.js scene, buildings, day/night, villagers, wolves
 - js/main.js: save/load, offline progress, game loop start
 
+## UI
+- The 3D view fills the whole screen. Tap the round + button (bottom right) to open the build menu: Buildings, Security (fencing) and Defence tabs.
+- The ⛶ button in the top bar toggles full screen where the browser supports it.
+- On phones/tablets (coarse pointer or small screens) the game runs in a lighter mode: no shadows, no point lights, fewer background trees.
+
 ## 3D models
 - assets/models/*.glb: tree_large, tree_small, tree_palm, fern, rock, stone_slope (optimised from the original uploads: 512px JPEG textures, simplified meshes).
 - Models load over HTTP, so run a local server (python3 -m http.server); opening index.html straight from disk will not load them.
