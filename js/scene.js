@@ -112,14 +112,15 @@ if(k=='bank'){[-.24,-.08,.08,.24].forEach(x=>{const m=mk(new THREE.CylinderGeome
 if(k=='apt')for(let r=0;r<3;r++)[-.22,.22].forEach(x=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.14,.14,.02),winM);m.position.set(x,.35+r*.4,w/2+.01);t.add(m)});
 if(k=='hall'){const fg=bx(.25,.15,.02,0xc0392b,2.2);fg.position.x=.13;A(P3(bx(.8,.05,.2,0xbfbab0,.025),0,.55),fireG(-.5,0,.58,cx),fireG(.5,0,.58,cx),mk(new THREE.CylinderGeometry(.012,.012,.4,5),0x333333,2.1),fg)}
 if(k=='tower'){const rf=cn(.35,.3,0x7a2f2f,h+.5,4);rf.rotation.y=Math.PI/4;A(bx(.9,.07,.9,0x6b4a2b,h+.04),bx(.4,.3,.4,0x8a6a3f,h+.22),rf,fireG(.36,h+.08,.36,cx),fireG(-.36,h+.08,-.36,cx))}}
+const PER=new THREE.Group();PER.visible=false;PER.scale.y=.001;sc.add(PER);
 {const R=8.2,fc=0x8a6a3f,pg=new THREE.BoxGeometry(.1,.45,.1),rg=new THREE.BoxGeometry(1,.05,.06),
 PO=[],RL=[],put=(L,u,y,s,sy)=>{const a=s*Math.PI/2;L.push([u*Math.cos(a)+R*Math.sin(a),y,-u*Math.sin(a)+R*Math.cos(a),a,sy||1])};
 for(let s=0;s<4;s++)for(let i=-8;i<=8;i++){const tall=s==0&&Math.abs(i)==1;
 if(!(s==0&&i==0))put(PO,i,tall?.9:.225,s,tall?4:1);
 if(i<8&&!(s==0&&(i==-1||i==0)))[.16,.34].forEach(y=>put(RL,i+.5,y,s))}
-{const o=new THREE.Object3D(),mkI=(geo,L)=>{const im=new THREE.InstancedMesh(geo,mat(fc),L.length);L.forEach((q,j)=>{o.position.set(q[0],q[1],q[2]);o.rotation.set(0,q[3],0);o.scale.set(1,q[4],1);o.updateMatrix();im.setMatrixAt(j,o.matrix)});im.castShadow=!LOW;im.frustumCulled=false;sc.add(im)};mkI(pg,PO);mkI(rg,RL)}
-const gb=new THREE.Mesh(new THREE.BoxGeometry(2.2,.1,.12),mat(fc));gb.position.set(0,1.75,R);sc.add(gb);
-[[-1,R,1],[1,R,1],[-R,-R,1],[R,-R,1],[-R,R,0],[R,R,0]].forEach(([x,z,l])=>sc.add(fireG(x,x==1||x==-1?1.8:.45,z,FIX,l?7:0)));
+{const o=new THREE.Object3D(),mkI=(geo,L)=>{const im=new THREE.InstancedMesh(geo,mat(fc),L.length);L.forEach((q,j)=>{o.position.set(q[0],q[1],q[2]);o.rotation.set(0,q[3],0);o.scale.set(1,q[4],1);o.updateMatrix();im.setMatrixAt(j,o.matrix)});im.castShadow=!LOW;im.frustumCulled=false;PER.add(im)};mkI(pg,PO);mkI(rg,RL)}
+const gb=new THREE.Mesh(new THREE.BoxGeometry(2.2,.1,.12),mat(fc));gb.position.set(0,1.75,R);PER.add(gb);
+[[-1,R,1],[1,R,1],[-R,-R,1],[R,-R,1],[-R,R,0],[R,R,0]].forEach(([x,z,l])=>PER.add(fireG(x,x==1||x==-1?1.8:.45,z,FIX,l?7:0)));
 if(!LOW){const hp=new THREE.PointLight(0xffa24a,0,6);hp.position.set(.5,.9,1.3);sc.add(hp);LT.push(hp)}
 const pth=new THREE.Mesh(new THREE.BoxGeometry(.55,.01,12.2),mat(0x8a7a55));pth.position.set(.25,.006,6.4);pth.rotation.y=Math.atan2(-.5,12);pth.receiveShadow=true;sc.add(pth);
 const wl=new THREE.Group();wl.add(mk(new THREE.CylinderGeometry(.35,.35,.4,10),0x8d9096,.2),mk(new THREE.CylinderGeometry(.27,.27,.05,10),0x3b8fd0,.38),bx(.05,.7,.05,fc,.5).translateX(-.3),bx(.05,.7,.05,fc,.5).translateX(.3));const wr=cn(.5,.3,0x7a2f2f,.95,4);wr.rotation.y=Math.PI/4;wl.add(wr);wl.position.set(-2.6,0,9.6);sc.add(wl);

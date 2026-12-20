@@ -1,6 +1,6 @@
 if(typeof THREE=='undefined'||!THREE.OrbitControls)throw new Error('three.js failed to load. Check your internet connection, or open the link in a normal browser.');
 const N=16,RS=['wood','stone','food','gold'],RI={wood:'🪵',stone:'🪨',food:'🌾',gold:'🪙'},$=id=>document.getElementById(id);
-const B={hall:{n:'Town Hall',e:'🏛️'},
+const B={hall:{get n(){return hl()<2?'Camp Circle':'Town Hall'},e:'🏛️'},
 tent:{n:'Tent',e:'⛺',u:1,c:{wood:12},t:3,h:2},
 lumber:{n:'Lumber Camp',e:'🪓',u:1,c:{wood:20},t:8,pr:['wood',8]},
 forage:{n:'Forager',e:'🍄',u:1,c:{wood:15},t:8,pr:['food',8]},
@@ -23,9 +23,9 @@ const HT=[20,150,900,5400,21600,64800],HP=[4,10,25,60,130,260],ERA=['Camp','Haml
 const Q=[['Tap 5 trees to collect logs',()=>(g.chop|0)>=5,{wood:15}],['Build a Tent so the boy can shelter',()=>cnt('tent')>=1,{wood:20,food:10}],['Publish your first ad to find tenants',()=>(g.ads|0)>=1,{wood:25}],['Welcome 2 tenants (population 3)',()=>g.pop>=3,{gold:20}],['Build a Lumber Camp',()=>cnt('lumber')>=1,{wood:40}],['Build 2 Tents',()=>cnt('tent')>=2,{wood:40}],['Reach 5 population',()=>g.pop>=5,{food:30}],['Upgrade the Town Hall to level 2',()=>hl()>=2,{wood:100}],['Build a Farm',()=>cnt('farm')>=1,{stone:40}],['Build a Market',()=>cnt('market')>=1,{gold:30}],['Reach 25 population',()=>g.pop>=25,{gold:60}],['Build a Watchtower (wolves prowl at night)',()=>cnt('tower')>=1,{stone:50}],['Town Hall level 4: a real town',()=>hl()>=4,{gold:150}],['Reach 100 population',()=>g.pop>=100,{gold:300}],['Town Hall level 6: a city!',()=>hl()>=6,{gold:1000}],['Reach 250 population',()=>g.pop>=250,{gold:2000}],['Town Hall level 7: a Metropolis!',()=>hl()>=7,{gold:5000}]];
 let shop=false,tab='build',g,sel=null,info=null,last=Date.now(),rm=0,tt,mute=SET.mute|0,ac,lh=1;
 function rnd(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function fresh(){const r=rnd(7),m=[];for(let i=0;i<N*N;i++){const x=i%N,y=i/N|0;m.push(Math.max(Math.abs(x-8),Math.abs(y-8))<=2?0:(r()<.62?1:0))}
+function fresh(){const r=rnd(7),m=[];for(let i=0;i<N*N;i++){const x=i%N,y=i/N|0;m.push(Math.max(Math.abs(x-8),Math.abs(y-8))<=1?0:(r()<.93?1:0))}
 m[8*N+8]={k:'hall',l:1,d:0,u:0};return{t:0,real:Date.now(),res:{wood:10,stone:0,food:25,gold:0},pop:1,m,q:0,v:3,chop:0,rent:0,ads:0,ad:null,ch:null,nc:90000}}
-let hasSave=false;try{const s=localStorage.getItem('forestRealm1');if(s){g=JSON.parse(s);hasSave=true}}catch(e){}
+let hasSave=false;try{const s=localStorage.getItem('livelihood7');if(s){g=JSON.parse(s);hasSave=true}}catch(e){}
 if(!g||!g.m)g=fresh();
 if(!g.v){g.v=2;g.q=(g.q|0)+2;g.chop=g.chop|0}
 if(g.v<3){if(g.q>=2)g.q+=2;g.v=3;g.rent=g.rent||0;g.ads=g.ads|0;g.ad=null}
@@ -67,7 +67,7 @@ else if(o===1){if(typeof chopFx=='function')chopFx(i);g.chop=(g.chop|0)+1;g.res.
 else if(!o.d&&o.s>=1){collect(i);info=i}
 else{info=i;sel=null}
 draw()}
-function upg(i){const o=g.m[i],ok=o.k=='hall'?(o.l<7&&g.pop>=HP[o.l-1]):(o.l<=hl()&&o.l<8);if(!ok||o.d||o.u)return;if(bz()>=bt()){toast('All builders are busy');return}
+function upg(i){const o=g.m[i],ok=o.k=='hall'?(o.l<10&&g.pop>=HP[o.l-1]):(o.l<=hl()&&o.l<8);if(!ok||o.d||o.u)return;if(bz()>=bt()){toast('All builders are busy');return}
 const c=cst(o.k,o.l);if(!afford(c)){toast('Not enough resources');return}pay(c);o.u=g.t+tm(o.k,o.l)*1000;snd(330);draw()}
 function rush(i){const o=g.m[i],e=o.d||o.u,gc=Math.ceil((e-g.t)/60000);if(g.res.gold<gc){toast('Need '+gc+' gold');return}g.res.gold-=gc;if(o.d)o.d=g.t;else o.u=g.t;step(0);draw()}
 function del(i){if(rm!=i){rm=i;toast('Tap Remove again to confirm');return}g.m[i]=0;info=null;rm=0;draw()}
@@ -90,7 +90,7 @@ C[3].map(([h,ks])=>`<div class="sub">${h}</div><div class="grid">${ks.map(card).
 (C[4].length?`<div class="sub">Coming soon</div><div class="grid">${C[4].map(([e,n])=>`<div class="cd soon"><div class="e">${e}</div><b>${n}</b><div class="cost">Coming soon</div></div>`).join('')}</div>`:'')+'</div>')}
 function bottomInfo(){const o=g.m[info],b=B[o.k],l=o.l;let d='';
 if(o.k=='hall')d=`Housing +${l} · levelling up unlocks new buildings`;else if(b.pr)d=`Makes ${RI[b.pr[0]]} ${(b.pr[1]*mu(l)).toFixed(1)}/min · stock ${o.s|0}`;else if(b.h)d=`Housing +${b.h*mu(l)|0}`+(l<=hl()&&l<8?` → +${b.h*mu(l+1)|0} at L${l+1}`:'');else if(b.r)d=`Scares wolves within ${(b.r+(l-1)*.5).toFixed(1)} tiles`;else if(b.el)d='Security piece · links up with neighbouring pieces';else d=`Storage +${b.w*l}`;
-const busy=o.d||o.u,mx=o.k=='hall'?l>=7:(l>hl()||l>=8),pr=o.k=='hall'&&g.pop<HP[l-1];let a='';
+const busy=o.d||o.u,mx=o.k=='hall'?l>=10:(l>hl()||l>=8),pr=o.k=='hall'&&g.pop<HP[l-1];let a='';
 if(busy){const gc=Math.ceil((busy-g.t)/60000);a=`<div>${o.d?'Under construction':'Upgrading'}: ${f((busy-g.t)/1000)}</div><div class="row"><button class="p" onclick="rush(${info})">Rush ${gc} 🪙</button></div>`}
 else if(b.el)a='<div class="cost">Element piece · no upgrades</div>';
 else if(mx)a=`<div class="cost">${o.k=='hall'?'Max level':'Upgrade the Town Hall to go further'}</div>`;

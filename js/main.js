@@ -1,5 +1,5 @@
 /* ---------- start ---------- */
-function save(){if(window.NOSAVE)return;g.real=Date.now();try{localStorage.setItem('forestRealm1',JSON.stringify(g))}catch(e){}}
+function save(){if(window.NOSAVE)return;g.real=Date.now();try{localStorage.setItem('livelihood7',JSON.stringify(g))}catch(e){}}
 {const dt=Math.min((Date.now()-g.real)/1000,604800);if(dt>30){adv(dt);window.pend='Welcome back! Away '+f(dt)+'. Your buildings have goods to collect'}}
 lh=hl();last=Date.now();draw();
 lobbyInit();

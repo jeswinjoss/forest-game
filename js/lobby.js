@@ -32,7 +32,7 @@ setTimeout(()=>{if(window.pend){toast(window.pend);window.pend=null}else toast(c
 function toLobby(){closeModal();save();const fd=$('fade');fd.classList.add('on');setTimeout(()=>{shop=false;sel=null;info=null;draw();document.body.classList.add('inlobby');setLobby(true);lobbyInit();document.getElementById('lobby').classList.remove('out');fd.classList.remove('on')},380)}
 function gameMenu(){modal(`<h2>Paused</h2><div class="sub2">Your town keeps growing while the menu is open.</div><div class="mact"><button class="p" data-act="resume">▶ Resume</button><button data-m="set">⚙️ Settings</button><button data-m="how">📖 How to Play</button><button data-m="news">📰 What’s New</button><button data-act="lobby">🏠 Save and exit to lobby</button></div>`)}
 function openM(k){if(k=='news'){SET.seen=VER;saveSet();$('lbBadge').hidden=true;modal(newsHTML())}else if(k=='how')modal(howHTML());else if(k=='set')modal(setHTML());else if(k=='about')modal(aboutHTML());else if(k=='new')modal(`<h2>Start a new game?</h2><p>Your current town (${ERA[hl()-1]}, ${g.pop|0} people) will be erased for good.</p><div class="mact"><button data-act="cancel">Keep my town</button><button class="danger" data-act="wipe">Erase and start over</button></div>`)}
-function wipe(){window.NOSAVE=1;try{localStorage.removeItem('forestRealm1')}catch(e){}location.reload()}
+function wipe(){window.NOSAVE=1;try{localStorage.removeItem('livelihood7')}catch(e){}location.reload()}
 let rc=0;
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!document.body.contains(t))return;const m=t.dataset.m,a=t.dataset.act;
 if(m){AU.start();snd(520,.06);openM(m);return}
