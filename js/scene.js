@@ -4,7 +4,7 @@ const M={},mat=c=>M[c]||(M[c]=new THREE.MeshLambertMaterial({color:c}));
 const mk=(geo,c,y)=>{const m=new THREE.Mesh(geo,mat(c));m.position.y=y;m.castShadow=true;return m};
 const bx=(w,h,d,c,y)=>{const m=mk(new THREE.BoxGeometry(w,h,d),c,y);m.receiveShadow=true;return m},cn=(r,h,c,y,s)=>mk(new THREE.ConeGeometry(r,h,s||8),c,y);
 const GT=new THREE.CylinderGeometry(.07,.07,.3,6),GC1=new THREE.ConeGeometry(.32,.55,7),GC2=new THREE.ConeGeometry(.24,.45,7);
-const K={tent:[0xe0883a,0,.7,'c'],lumber:[0x8b5a2b,0x5b3a1a,.4,'p'],forage:[0x7a9b3a,0xb0413e,.35,'p'],cabin:[0xa9743f,0x6b3a2a,.5,'p'],quarry:[0x8a8f98,0x555555,.3,'f'],farm:[0xd9b84a,0x6a8f2a,.12,'f'],ware:[0xb5a38a,0x7a4b3a,.5,'p'],house:[0xe9e2d0,0xb23a3a,.6,'p'],market:[0xf0c987,0x3a7bd5,.45,'p'],apt:[0xcfd6e0,0x777777,1.5,'f'],bank:[0xf3efe6,0xb8962e,.9,'f'],tower:[0x9a8f80,0x7a2f2f,1.1,'f'],hall:[0xd8c9a8,0x2f6fb0,1,'p']};
+const K={tent:[0xe0883a,0,.7,'c'],lumber:[0x8b5a2b,0x5b3a1a,.4,'p'],forage:[0x7a9b3a,0xb0413e,.35,'p'],cabin:[0xa9743f,0x6b3a2a,.5,'p'],quarry:[0x8a8f98,0x555555,.3,'f'],farm:[0xd9b84a,0x6a8f2a,.12,'f'],ware:[0xb5a38a,0x7a4b3a,.5,'p'],house:[0xe9e2d0,0xb23a3a,.6,'p'],market:[0xf0c987,0x3a7bd5,.45,'p'],apt:[0xcfd6e0,0x777777,1.5,'f'],bank:[0xf3efe6,0xb8962e,.9,'f'],tower:[0x9a8f80,0x7a2f2f,1.1,'f'],hall:[0xd8c9a8,0x2f6fb0,1,'p'],slope:[0x8a8478,0x555555,.7,'f']};
 const W=$('w');let ren;try{ren=new THREE.WebGLRenderer({antialias:true})}catch(e){throw new Error('WebGL is not available in this viewer. Open the link in Chrome or Safari.')}
 ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.shadowMap.enabled=true;W.appendChild(ren.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x9fd8ef);sc.fog=new THREE.Fog(0x9fd8ef,22,50);
@@ -18,17 +18,39 @@ const winM=new THREE.MeshBasicMaterial({color:0x4a4a40}),root=new THREE.Group(),
 for(let i=0;i<N*N;i++){const x=i%N,y=i/N|0,c=new THREE.Group();c.position.set(x-7.5,0,y-7.5);c.userData.i=i;const t=new THREE.Mesh(new THREE.BoxGeometry(1,.04,1),mat((x+y)%2?0x4a7d3f:0x447838));t.position.y=-.02;t.receiveShadow=true;c.add(t);root.add(c);G.push(c)}
 const ring=new THREE.Mesh(new THREE.RingGeometry(.4,.5,24),new THREE.MeshBasicMaterial({color:0xffd34d,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;sc.add(ring);
 const GS=new THREE.SphereGeometry(.28,8,6),GC3=new THREE.ConeGeometry(.17,.38,7);
-function tree(i){const t=new THREE.Group(),v=i%5,col=[0x2a6e35,0x347f40,0x215c2d][i%3];
-if(v<2)t.add(mk(GT,0x6b4a2b,.15),mk(GC1,col,.5),mk(GC2,col,.78),mk(GC3,col,1.02));
-else if(v<4){const c2=[0x4a9a3a,0x5aa63a,0xc2a82a,0x3d8a45][i%4],a=mk(GS,c2,.62),b=mk(GS,c2,.85);b.scale.setScalar(.75);b.position.x=.08;t.add(mk(GT,0x5a3d22,.15),a,b)}
-else t.add(mk(GT,0xe8e4d8,.15),mk(GS,0x8fc45a,.7));
-t.scale.setScalar(.8+(i*7%5)/10);t.rotation.y=i;sway.push(t);return t}
-{const r=rnd(11);for(let k=0;k<240;k++){const a=r()*6.283,d=8.6+r()*10,x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<8.3&&Math.abs(z)<8.3||Math.hypot(x-11,z+5)<3.6)continue;const t=tree(k);t.position.set(x,0,z);t.scale.multiplyScalar(1+r()*.9);sc.add(t)}}
+/* ---------- GLB models (trees, ferns, rocks, stone slope) ---------- */
+const MD={},MQ=[],MF=['tree_large','tree_small','tree_palm','fern','rock','stone_slope'];let mReady=false,mFail=false;
+/* forest tree mix: [model, weight]. Palm is off by default (set weight > 0 to use it) */
+const TREE_MIX=[['tree_large',50],['tree_small',50],['tree_palm',0]];
+function onModels(f){mReady?f():MQ.push(f)}
+function modelMesh(k,h){const d=MD[k],m=new THREE.Mesh(d.geo,d.m);m.scale.setScalar(h/d.h);m.castShadow=true;return m}
+function loadModels(){if(!THREE.GLTFLoader){mFail=true;return}const L=new THREE.GLTFLoader();let n=MF.length;
+MF.forEach(k=>L.load('assets/models/'+k+'.glb',gl=>{let me;gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh&&!me)me=o});
+const geo=me.geometry.clone();geo.applyMatrix4(me.matrixWorld);geo.computeBoundingBox();const b=geo.boundingBox;geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);geo.computeBoundingSphere();
+const map=me.material.map;if(map){map.encoding=THREE.LinearEncoding;map.needsUpdate=true}
+MD[k]={geo,h:b.max.y-b.min.y,m:new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide})};
+if(--n==0){mReady=true;buildForest();MQ.splice(0).forEach(f=>f())}},undefined,e=>{mFail=true;console.error('Model failed: '+k,e);const go=$('go');if(go)go.textContent='Models failed to load. Open via http(s), not file://'}))}
+function pickTree(i){const tot=TREE_MIX.reduce((a,m)=>a+m[1],0);let r=((i*2654435761>>>0)%1000)/1000*tot;for(const[m,w]of TREE_MIX){if((r-=w)<0)return m}return TREE_MIX[0][0]}
+function tree(i){const t=new THREE.Group(),k=pickTree(i);t.rotation.y=i;sway.push(t);
+onModels(()=>t.add(modelMesh(k,k=='tree_small'?1+(i*7%5)/12:k=='tree_palm'?1.3:1.15+(i*7%5)/12)));return t}
+function buildForest(){const r=rnd(11),q=rnd(33),B2={},add=(k,x,z,h,ry,sy)=>(B2[k]=B2[k]||[]).push([x,z,h,ry,sy||1]);
+const ok=(x,z)=>!(Math.abs(x)<8.3&&Math.abs(z)<8.3)&&Math.hypot(x-11,z+5)>=3.6&&!(x>-6.8&&x<5.8&&z>8.2&&z<13.2),
+ring=(lo,span)=>{for(let t=0;t<9;t++){const a=r()*6.283,d=lo+r()*span,x=Math.cos(a)*d,z=Math.sin(a)*d;if(ok(x,z))return[x,z]}return null};
+for(let k=0;k<150;k++){const p=ring(8.6,10);if(!p)continue;const m=pickTree(k*3+1);add(m,p[0],p[1],(m=='tree_small'?1.2:1.55)*(.85+r()*.6),r()*6.283)}
+for(let k=0;k<60;k++){const p=ring(8.5,8);if(p)add('fern',p[0],p[1],.35+r()*.3,r()*6.283)}
+for(let k=0;k<55;k++){const p=ring(8.6,11);if(p)add('rock',p[0],p[1],.3+r()*r()*1.1,r()*6.283,.65+r()*.5)}
+for(let k=0;k<22;k++){add('rock',Math.floor(q()*16)-7.5+(q()<.5?-.42:.42),Math.floor(q()*16)-7.5+(q()<.5?-.42:.42),.2+q()*.2,q()*6.283,.7+q()*.5)}
+for(let k=0;k<26;k++){add('fern',Math.floor(q()*16)-7.5+(q()<.5?-.4:.4),Math.floor(q()*16)-7.5+(q()<.5?-.4:.4),.3+q()*.2,q()*6.283)}
+const o=new THREE.Object3D();for(const k in B2){const L=B2[k],d=MD[k],im=new THREE.InstancedMesh(d.geo,d.m,L.length);
+L.forEach(([x,z,h,ry,sy],j)=>{const s=h/d.h;o.position.set(x,k=='rock'?-h*.08:0,z);o.rotation.set(0,ry,0);o.scale.set(s,s*sy,s);o.updateMatrix();im.setMatrixAt(j,o.matrix)});
+im.frustumCulled=false;sc.add(im)}}
+loadModels();
 const FN=90,fp=new Float32Array(FN*3),fg=new THREE.BufferGeometry(),fm=new THREE.PointsMaterial({color:0xffee88,size:.14,transparent:true,opacity:0,depthWrite:false});
 {const r=rnd(3);for(let i=0;i<FN;i++){fp[i*3]=(r()-.5)*20;fp[i*3+1]=.3+r()*1.6;fp[i*3+2]=(r()-.5)*20}fg.setAttribute('position',new THREE.BufferAttribute(fp,3));sc.add(new THREE.Points(fg,fm))}
 const TX={};function tex(r){if(TX[r])return TX[r];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(15,35,20,.9)';x.beginPath();x.arc(32,32,29,0,7);x.fill();x.strokeStyle='#f2b84b';x.lineWidth=4;x.stroke();x.font='32px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(RI[r],32,35);return TX[r]=new THREE.CanvasTexture(c)}
 function bld(o){const k=o.k,[bc,rc,h0,rt]=K[k],l=o.l,t=new THREE.Group();
 if(o.d){const m=new THREE.Mesh(new THREE.BoxGeometry(.7,.7,.7),new THREE.MeshLambertMaterial({color:0xffd34d,transparent:true,opacity:.6}));t.add(m);t.userData.sc=m;return t}
+if(k=='slope'){onModels(()=>t.add(modelMesh('stone_slope',.72)));return t}
 const w=k=='hall'?.9:k=='farm'?.92:.7,h=h0*(1+.12*(l-1));
 if(rt=='c')t.add(cn(.42,h,bc,h/2,6));else{t.add(bx(w,h,w,bc,h/2));if(rt=='p'){const r=cn(w*.78,.4,rc,h+.2,4);r.rotation.y=Math.PI/4;t.add(r)}else t.add(bx(w+.06,.06,w+.06,rc,h+.03))}
 if(rt!='c'&&k!='farm'&&k!='quarry'){const wn=new THREE.Mesh(new THREE.BoxGeometry(.16,.14,.02),winM);wn.position.set(0,Math.min(h*.5,.35),w/2+.01);t.add(wn)}
@@ -90,7 +112,7 @@ sc.add(fireG(-4,.1,10.5,FIX,7));
 [[-5.6,10.2],[-5.2,11.3]].forEach(([x,z])=>{const m=cn(.5,.8,0xe0883a,.4,6);m.position.x=x;m.position.z=z;m.castShadow=true;sc.add(m)})}
 {const r=rnd(21),fcs=[0xffffff,0xffd34d,0xff8fb0,0xb58aff],sg=new THREE.SphereGeometry(.035,5,4),dg=new THREE.DodecahedronGeometry(.07),bg=new THREE.SphereGeometry(.13,6,5);
 for(let k=0;k<200;k++){const x=Math.floor(r()*16)-7.5+(r()<.5?-.4:.4),z=Math.floor(r()*16)-7.5+(r()<.5?-.4:.4),v=r();let m;
-if(v<.5){m=new THREE.Mesh(sg,mat(fcs[k%4]));m.position.set(x,.06,z)}else if(v<.7){m=new THREE.Mesh(dg,mat(0x8d9096));m.position.set(x,.04,z);m.scale.setScalar(.6+r())}else if(v<.85){m=new THREE.Mesh(bg,mat(0x2f7a30));m.position.set(x,.1,z)}else{m=cn(.04,.14,0x3f9a3a,.07,4);m.position.x=x;m.position.z=z}
+if(v<.7){m=new THREE.Mesh(sg,mat(fcs[k%4]));m.position.set(x,.06,z)}else if(v<.85){m=new THREE.Mesh(bg,mat(0x2f7a30));m.position.set(x,.1,z)}else{m=cn(.04,.14,0x3f9a3a,.07,4);m.position.x=x;m.position.z=z}
 m.castShadow=v>=.7&&v<.85;sc.add(m)}}
 const WG=[];let nw=Date.now()+60000,wt=0;
 function mkW(){const w=new THREE.Group();w.add(bx(.34,.18,.16,0x666a73,.2),bx(.14,.14,.14,0x80858f,.26).translateX(.22),cn(.04,.08,0x40444c,.38,4).translateX(.24));w.userData.w=1;w.scale.setScalar(1.8);return w}

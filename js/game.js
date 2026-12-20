@@ -12,7 +12,8 @@ ware:{n:'Warehouse',e:'🏚️',u:2,c:{wood:80,stone:30},t:60,w:300},
 house:{n:'House',e:'🏠',u:3,c:{wood:100,stone:50},t:120,h:8},
 market:{n:'Market',e:'🏪',u:3,c:{wood:120,stone:60,gold:20},t:180,pr:['gold',6]},
 apt:{n:'Apartments',e:'🏢',u:5,c:{wood:300,stone:200,gold:80},t:600,h:25},
-bank:{n:'Bank',e:'🏦',u:5,c:{wood:400,stone:300,gold:150},t:900,pr:['gold',22]}};
+bank:{n:'Bank',e:'🏦',u:5,c:{wood:400,stone:300,gold:150},t:900,pr:['gold',22]},
+slope:{n:'Stone Slope',e:'🧱',u:2,c:{stone:10},t:2,el:1}};
 const HT=[20,150,900,5400,21600,64800],HP=[4,10,25,60,130,260],ERA=['Camp','Hamlet','Village','Town','Large Town','City','Metropolis'];
 const Q=[['Build a Lumber Camp',()=>cnt('lumber')>=1,{wood:40}],['Build 2 Tents',()=>cnt('tent')>=2,{wood:40}],['Reach 5 population',()=>g.pop>=5,{food:30}],['Upgrade the Town Hall to level 2',()=>hl()>=2,{wood:100}],['Build a Farm',()=>cnt('farm')>=1,{stone:40}],['Build a Market',()=>cnt('market')>=1,{gold:30}],['Reach 25 population',()=>g.pop>=25,{gold:60}],['Build a Watchtower (wolves prowl at night)',()=>cnt('tower')>=1,{stone:50}],['Town Hall level 4: a real town',()=>hl()>=4,{gold:150}],['Reach 100 population',()=>g.pop>=100,{gold:300}],['Town Hall level 6: a city!',()=>hl()>=6,{gold:1000}],['Reach 250 population',()=>g.pop>=250,{gold:2000}],['Town Hall level 7: a Metropolis!',()=>hl()>=7,{gold:5000}]];
 let g,sel=null,info=null,last=Date.now(),rm=0,tt,mute=0,ac,lh=1;
@@ -65,9 +66,10 @@ const o=info!=null&&g.m[info];if(o&&o!==1)bottomInfo();else{info=null;bottomPal(
 function bottomPal(){$('bot').innerHTML=(sel?`<div style="margin-bottom:4px">Placing <b>${B[sel].n}</b> · tap grass · <a href="#" style="color:var(--ac)" onclick="sel=null;draw();return false">cancel</a></div>`:'<div class="cost" style="margin-bottom:4px">Tap trees to clear them. Tap a building to collect or upgrade. Look for treasure chests!</div>')+
 '<div id="pal">'+Object.keys(B).filter(k=>k!='hall').map(k=>{const b=B[k],lk=hl()<b.u;return`<button class="b ${lk?'l':''} ${sel==k?'on':''}" data-k="${k}"><div>${b.e}</div>${b.n}<div class="cost" style="font-size:10px">${lk?'🔒 Hall L'+b.u:chips(cst(k,0))}</div></button>`}).join('')+'</div>'}
 function bottomInfo(){const o=g.m[info],b=B[o.k],l=o.l;let d='';
-if(o.k=='hall')d=`Housing +${3*l} · levelling up unlocks new buildings`;else if(b.pr)d=`Makes ${RI[b.pr[0]]} ${(b.pr[1]*mu(l)).toFixed(1)}/min · stock ${o.s|0}`;else if(b.h)d=`Housing +${b.h*mu(l)|0}`;else if(b.r)d=`Scares wolves within ${(b.r+(l-1)*.5).toFixed(1)} tiles`;else d=`Storage +${b.w*l}`;
+if(o.k=='hall')d=`Housing +${3*l} · levelling up unlocks new buildings`;else if(b.pr)d=`Makes ${RI[b.pr[0]]} ${(b.pr[1]*mu(l)).toFixed(1)}/min · stock ${o.s|0}`;else if(b.h)d=`Housing +${b.h*mu(l)|0}`;else if(b.r)d=`Scares wolves within ${(b.r+(l-1)*.5).toFixed(1)} tiles`;else if(b.el)d='Building element · will link into fences and walls';else d=`Storage +${b.w*l}`;
 const busy=o.d||o.u,mx=o.k=='hall'?l>=7:(l>hl()||l>=8),pr=o.k=='hall'&&g.pop<HP[l-1];let a='';
 if(busy){const gc=Math.ceil((busy-g.t)/60000);a=`<div>${o.d?'Under construction':'Upgrading'}: ${f((busy-g.t)/1000)}</div><div class="row"><button class="p" onclick="rush(${info})">Rush ${gc} 🪙</button></div>`}
+else if(b.el)a='<div class="cost">Element piece · no upgrades</div>';
 else if(mx)a=`<div class="cost">${o.k=='hall'?'Max level':'Upgrade the Town Hall to go further'}</div>`;
 else a=`<div class="cost">Upgrade to L${l+1}: ${chips(cst(o.k,l))} · ${f(tm(o.k,l))}${pr?` · <span class="no">needs ${HP[l-1]} pop</span>`:''}</div><div class="row"><button class="p" onclick="upg(${info})">Upgrade</button></div>`;
 $('bot').innerHTML=`<div id="info"><h3>${b.e} ${b.n} · Level ${l}</h3><div>${d}</div>${a}<div class="row"><button onclick="info=null;draw()">Close</button>${o.k!='hall'?`<button onclick="del(${info})">Remove</button>`:''}</div></div>`}
