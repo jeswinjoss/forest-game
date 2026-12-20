@@ -19,6 +19,7 @@ Upload the whole folder to any static host:
 - index.html: page shell and script loading order
 - css/style.css: UI styles
 - js/errors.js: on-screen error overlay
+- js/chars.js: procedural low-poly NPCs (presets, random villagers, walk animation)
 - js/audio.js: generated forest ambience + music (no audio files) and the saved settings
 - js/lobby.js: lobby, What's New, How to Play, Settings, About and the in-game pause menu
 - js/game.js: game data, economy, building rules, HUD and panels
@@ -27,7 +28,7 @@ Upload the whole folder to any static host:
 
 ## Assets
 - assets/models: trees, ferns, rocks, stone slope.
-- assets/chars: the Boy Gardener (player) and five villagers (optimised from the originals, about 2.8 MB total).
+- No character model files: all NPCs are generated in code by js/chars.js.
 
 ## UI
 - Lobby: a live 3D backdrop with the cast, Play/Continue, New Game, What's New, How to Play, Settings and About. The ☰ button in the game's top bar opens the pause menu.
