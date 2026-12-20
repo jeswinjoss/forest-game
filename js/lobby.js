@@ -1,0 +1,51 @@
+/* Forest Realm lobby + menus: What's New, How to Play, Settings, About, pause menu. */
+const VER='0.5.0';
+const NEWS=[
+['🏞️','New lobby','A living village backdrop with the Boy Gardener and his neighbours, a proper main menu, and a smooth fly-in when you press Play.'],
+['🎧','Calm forest soundtrack','Wind in the pines, a little brook, birdsong by day, crickets and the odd owl by night, with slow, gentle music over the top. Every volume has its own slider.'],
+['🧑‍🌾','Real characters','The boy and your tenants are now full 3D characters that walk the camp and stop to chat. The old floating blobs are gone.'],
+['✨','Glow rings instead of bubbles','Buildings with goods to collect now glow with a coloured ring on the ground. Tap the building to collect.'],
+['⚡','Faster everywhere','Fences and flowers are drawn in batches, the resolution adapts to your device, and wolves check towers far more cheaply. Character files shrank from 55 MB to under 3 MB.'],
+['⚙️','Settings and menus','Music, ambience and effects volumes, quality mode, an FPS counter, and a pause menu (☰ in the top bar) to get back to the lobby.']];
+const SOON=[['🚪','Gate and Stone Wall'],['🏹','Archer Tower and Wolf Trap'],['🌱','Farm with garden beds'],['📋','Tenant list and happiness']];
+const $m=$('modal'),$b=$('mbody');
+function modal(h){$b.innerHTML=h;$m.classList.add('on');$m.scrollTop=0}
+function closeModal(){$m.classList.remove('on')}
+const stat=()=>{const secs=g.t/1000;return hasSave||g.chop>0||g.pop>1||secs>60};
+function newsHTML(){return`<h2>What’s New</h2><div class="sub2">Version ${VER}<span class="rel">Lobby &amp; Life</span></div><ul>${NEWS.map(n=>`<li><i>${n[0]}</i><b>${n[1]}.</b> ${n[2]}</li>`).join('')}</ul><h3>Coming soon</h3><ul>${SOON.map(n=>`<li><i>${n[0]}</i>${n[1]}</li>`).join('')}</ul>`}
+function howHTML(){return`<h2>How to Play</h2><div class="sub2">Start alone, end with a city.</div>
+<h3>The first minutes</h3><ul><li><i>🌲</i>Tap trees to cut logs. Each one gives 3 🪵.</li><li><i>⛺</i>Tap <b>＋</b> and build a Tent. Without shelter the boy gets hungry twice as fast.</li><li><i>📢</i>Publish an ad to invite tenants. Tenants pay rent, collect it from the bar at the top.</li><li><i>🌾</i>Keep food stocked. If it runs out, tenants leave after a short grace period.</li></ul>
+<h3>Growing</h3><ul><li><i>🏛️</i>Upgrade the Town Hall to unlock bigger buildings and more builders.</li><li><i>✨</i>A glowing ring under a building means goods are ready. Tap it to collect.</li><li><i>🏚️</i>Warehouses raise your storage limit.</li><li><i>🐺</i>Wolves come at night through the south gate. Tap them, or build a Watchtower.</li></ul>
+<h3>Controls</h3><ul><li><i>👆</i>Drag to rotate the view, pinch or scroll to zoom.</li><li><i>🎁</i>Tap treasure chests when they appear. Come back daily for a streak reward.</li><li><i>☰</i>The menu button in the top bar opens Settings and returns to the lobby.</li></ul>`}
+function aboutHTML(){return`<h2>About</h2><div class="sub2">Forest Realm v${VER}</div><p>A small forest city-builder. Your camp keeps working while you are away, and progress is saved on this device.</p><div class="kv"><b>Engine</b><span>three.js r128, plain JavaScript</span><b>Music</b><span>Generated live in your browser, no audio files</span><b>Saves</b><span>Local to this browser</span></div><h3>Playing time</h3><p>${f(g.t/1000)} of game time so far.</p>`}
+function setHTML(){const sl=(k,l)=>`<label class="sl"><span>${l}</span><input type="range" min="0" max="100" value="${Math.round(SET[k]*100)}" data-s="${k}"><output>${Math.round(SET[k]*100)}%</output></label>`;
+return`<h2>Settings</h2><div class="sub2">Saved automatically</div><h3>Sound</h3>${sl('music','🎵 Music')}${sl('amb','🌿 Ambience')}${sl('sfx','🔔 Effects')}
+<h3>Graphics</h3><div class="seg">${[['auto','Auto'],['high','High'],['low','Battery saver']].map(([v,l])=>`<button data-q="${v}" class="${SET.q==v?'on':''}">${l}</button>`).join('')}</div><div class="note2" id="qn">${AUTO_LOW?'This device is using the light mode in Auto.':'This device is using full quality in Auto.'} Resolution also adapts on its own to keep things smooth.</div>
+<div class="seg"><button data-fps="1" class="${SET.fps?'on':''}">Show FPS: ${SET.fps?'on':'off'}</button></div>
+<div class="mact"><button class="danger" data-act="reset">Delete saved game</button></div>`}
+function lobbyStat(){const el=$('lbStat');if(!stat()){el.innerHTML='A lone boy, a quiet forest and an empty clearing. Your story starts here.';return}
+const q=Q[g.q];el.innerHTML=`🏕️ <b>${ERA[hl()-1]}</b> · Hall L${hl()} · 👥 <b>${g.pop|0}</b> · 🪵 ${g.res.wood|0} · 🪙 ${g.res.gold|0}<br>🎯 ${q?q[0]:'All goals complete'}`}
+function lobbyInit(){$('lbVer').textContent='Forest Realm v'+VER;$('lbBadge').hidden=SET.seen==VER;$('lbNew').hidden=!stat();lobbyStat();$('lbSnd').textContent=mute?'🔇':'🔊';
+const go=$('go'),ld=$('lbLoad');const ready=()=>{if(mFail){go.textContent='Open via http(s) to load models';return}if(mReady&&cReady){go.disabled=false;go.textContent=stat()?'CONTINUE':'PLAY';ld.classList.add('done')}};
+window.onProgress=p=>{$('lbBar').style.width=Math.round(p*100)+'%'};if(typeof PGN!='undefined'&&PGN)window.onProgress(PGN/PGT);onModels(ready);onChars(ready);ready()}
+function enterGame(){if(!LB.on)return;AU.start();snd(440,.2);document.getElementById('lobby').classList.add('out');document.body.classList.remove('inlobby');setLobby(false);rs();daily();
+setTimeout(()=>{if(window.pend){toast(window.pend);window.pend=null}else toast(cnt('tent')?'Drag to rotate · pinch to zoom · tap ＋ to build':'You are alone in the forest. Tap trees for logs, then tap ＋ to build a tent')},1800)}
+function toLobby(){closeModal();save();const fd=$('fade');fd.classList.add('on');setTimeout(()=>{shop=false;sel=null;info=null;draw();document.body.classList.add('inlobby');setLobby(true);lobbyInit();document.getElementById('lobby').classList.remove('out');fd.classList.remove('on')},380)}
+function gameMenu(){modal(`<h2>Paused</h2><div class="sub2">Your town keeps growing while the menu is open.</div><div class="mact"><button class="p" data-act="resume">▶ Resume</button><button data-m="set">⚙️ Settings</button><button data-m="how">📖 How to Play</button><button data-m="news">📰 What’s New</button><button data-act="lobby">🏠 Save and exit to lobby</button></div>`)}
+function openM(k){if(k=='news'){SET.seen=VER;saveSet();$('lbBadge').hidden=true;modal(newsHTML())}else if(k=='how')modal(howHTML());else if(k=='set')modal(setHTML());else if(k=='about')modal(aboutHTML());else if(k=='new')modal(`<h2>Start a new game?</h2><p>Your current town (${ERA[hl()-1]}, ${g.pop|0} people) will be erased for good.</p><div class="mact"><button data-act="cancel">Keep my town</button><button class="danger" data-act="wipe">Erase and start over</button></div>`)}
+function wipe(){window.NOSAVE=1;try{localStorage.removeItem('forestRealm1')}catch(e){}location.reload()}
+let rc=0;
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!document.body.contains(t))return;const m=t.dataset.m,a=t.dataset.act;
+if(m){AU.start();snd(520,.06);openM(m);return}
+if(a=='resume'||a=='cancel'){closeModal();return}if(a=='lobby'){toLobby();return}if(a=='wipe'){wipe();return}
+if(a=='reset'){if(++rc<2){t.textContent='Tap again to delete everything';return}rc=0;wipe();return}
+if(t.dataset.q){SET.q=t.dataset.q;saveSet();modal(setHTML());$('qn').innerHTML='Graphics mode changes apply after a restart. <a href="#" id="rs" style="color:var(--ac)">Restart now</a>';return}
+if(t.dataset.fps){SET.fps=SET.fps?0:1;saveSet();modal(setHTML());return}
+if(t.id=='mx'){closeModal();return}
+if(t.id=='lbSnd'){mute=!mute;SET.mute=mute?1:0;saveSet();AU.start();AU.setMuted(mute);t.textContent=mute?'🔇':'🔊';return}
+if(t.id=='lbFs'){const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else if(el.requestFullscreen||el.webkitRequestFullscreen)(el.requestFullscreen||el.webkitRequestFullscreen).call(el);return}
+if(t.id=='go'){enterGame()}});
+$m.addEventListener('click',e=>{if(e.target===$m)closeModal();if(e.target.id=='rs'){e.preventDefault();save();location.reload()}});
+$b.addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;SET[k]=e.target.value/100;e.target.nextElementSibling.textContent=e.target.value+'%';saveSet();AU.setVol();if(k=='sfx')AU.blip(520,.1)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeModal()});
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>AU.start(),{once:true,passive:true}));
