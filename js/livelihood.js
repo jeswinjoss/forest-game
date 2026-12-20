@@ -6,16 +6,16 @@ Object.assign(B,{fire:{n:'Campfire',e:'🔥',u:1,c:{wood:8},t:2},well:{n:'Well',
 road:{n:'Road',e:'🛣️',u:2,c:{stone:4},t:1,el:1},police:{n:'Police Station',e:'🚓',u:2,c:{wood:120,stone:60},t:90},
 rescue:{n:'Fire & Rescue',e:'🚒',u:2,c:{wood:140,stone:70},t:100},post:{n:'Post Office',e:'📮',u:3,c:{wood:150,stone:80,gold:30},t:150,pr:['gold',5]},
 industry:{n:'Industry',e:'🏭',u:5,c:{wood:300,stone:250,gold:100},t:600,pr:['gold',30]},station:{n:'Railway Station',e:'🚉',u:6,c:{wood:500,stone:400,gold:300},t:1200,pr:['gold',45]}});
-B.cabin.n='Log House';
+
 Object.assign(K,{fire:[0x4a3a2a,0,.1,'f'],well:[0x8d9096,0x7a2f2f,.35,'p'],road:[0x4a4c52,0,.02,'f'],police:[0xcfd8e8,0x2a4a9a,.8,'p'],rescue:[0xd9453a,0x888888,.8,'f'],post:[0xf0e0c0,0xc0392b,.6,'p'],industry:[0x8a8f98,0x444444,.9,'f'],station:[0xe8dcc8,0x7a2f2f,.8,'p']});
-Object.assign(DS,{fire:'Warmth · saves food',well:'Water for your people',cabin:'+5 beds · max 4 before Town Hall',road:'Links up. Needs stone',police:'Cuts crime',rescue:'Stops fire damage',post:'Small gold income',industry:'Big gold income',station:'Visitors + gold'});
+Object.assign(DS,{fire:'Warmth · saves food',well:'Water for your people',cabin:'Shelter · +5 beds · max 4 before Town Hall',road:'Links up. Needs stone',police:'Cuts crime',rescue:'Stops fire damage',post:'Small gold income',industry:'Big gold income',station:'Visitors + gold'});
 RI.water='💧';
-CATS.length=0;CATS.push(['build','🏠','Homes',[['Shelter',['tent','fire','well','cabin','house','apt']],['Production',['lumber','forage','quarry','farm','industry']],['Trade',['ware','market','bank','post']]],[]],
+CATS.length=0;CATS.push(['build','🏠','Homes',[['Shelter',['cabin','house','apt','fire','well']],['Production',['lumber','forage','quarry','farm','industry']],['Trade',['ware','market','bank','post']]],[]],
 ['civic','🏛️','Civic',[['Services',['road','police','rescue','station']]],[]],['sec','🧱','Security',[['Fencing',['fence','slope']],['Towers',['tower']]],[]]);
 Q.length=0;Q.push(['Chop 5 trees for logs',()=>(g.chop|0)>=5,{wood:15}],['Find 3 fruits: chop trees, some hold food',()=>(g.fruit|0)>=3,{food:10}],
-['Drink at the pond (top right 💧)',()=>(g.drank|0)>=1,{wood:10}],['Build a Tent to shelter',()=>cnt('tent')>=1,{wood:20}],['Build a Campfire',()=>cnt('fire')>=1,{wood:15}],
-['Build 6 fence pieces from your logs',()=>fn()>=6,{wood:20}],['Build a Log House',()=>cnt('cabin')>=1,{wood:30}],['Publish your first ad',()=>(g.ads|0)>=1,{wood:25}],
-['Welcome 3 people (population 4)',()=>g.pop>=4,{gold:20}],['Build 4 Log Houses (the limit for now)',()=>cnt('cabin')>=4,{wood:60}],
+['Drink at the pond (top right 💧)',()=>(g.drank|0)>=1,{wood:10}],['Build your first House to shelter',()=>cnt('cabin')>=1,{wood:20}],['Build a Campfire',()=>cnt('fire')>=1,{wood:15}],
+['Build 6 fence pieces from your logs',()=>fn()>=6,{wood:20}],['Publish your first ad',()=>(g.ads|0)>=1,{wood:25}],
+['Welcome 3 people (population 4)',()=>g.pop>=4,{gold:20}],['Build 4 Houses (the limit for now)',()=>cnt('cabin')>=4,{wood:60}],
 ['Build the Town Hall: tap the camp, Build Town Hall',()=>hl()>=2,{stone:30,gold:30}],['Build a Quarry, then 4 Roads',()=>cnt('road')>=4,{stone:40}],
 ['Crime is rising: build a Police Station',()=>cnt('police')>=1,{gold:40}],['Build Fire & Rescue',()=>cnt('rescue')>=1,{gold:40}],['Build a Bank',()=>cnt('bank')>=1,{gold:80}],
 ['Build a Post Office',()=>cnt('post')>=1,{gold:80}],['Build an Industry',()=>cnt('industry')>=1,{gold:150}],['Build a Railway Station',()=>cnt('station')>=1,{gold:300}],

@@ -157,7 +157,7 @@ if(document.hidden)return;if(fps<38&&PR>1){PR=Math.max(1,PR-.25);ren.setPixelRat
 camStep(dt,T);
 spin.forEach(s=>s.rotation.y+=dt*3);{const k=1+Math.sin(T*3)*.07;bob.forEach(s=>s.scale.set(k,k,1))}for(let j=FXL.length;j--;){const w=FXL[j],u=w.userData;u.t+=dt;w.rotation.z=Math.min(1.5,u.t*u.t*6);if(u.t>.5)w.scale.setScalar(Math.max(.001,1-(u.t-.5)*3));if(u.t>.85){sc.remove(w);FXL.splice(j,1)}}
 const ph=(Date.now()%240000)/240000*6.283,dr=Math.max(.1,Math.min(1,.5+.7*Math.sin(ph))),d=dr*(1-LB.k)+.92*LB.k;if(((T*2)|0)!=fpsS){fpsS=(T*2)|0;AU.setDay(LB.on?1:dr)}sun.color.setHex(0xfff2d0).lerp(sunGold,LB.k);
-tmp.copy(nightC).lerp(dayC,d);sc.background.copy(tmp);sc.fog.color.copy(tmp);hemi.intensity=.2+.6*d;sun.intensity=.05+.85*d;sun.position.set(Math.cos(ph)*12,6+8*d,Math.sin(ph)*8);
+tmp.copy(nightC).lerp(dayC,d);sc.background.copy(tmp);sc.fog.color.copy(tmp);if(window.skyUp)skyUp(d,LB.k);hemi.intensity=.2+.6*d;sun.intensity=.05+.85*d;sun.position.set(Math.cos(ph)*12,6+8*d,Math.sin(ph)*8);
 fm.opacity=Math.min(1,(1-d)*1.5);winM.color.copy(wD).lerp(wL,1-d);
 if(fm.opacity>.01){for(let i=0;i<FN;i++){fp[i*3]+=Math.cos(T+i)*.003;fp[i*3+1]+=Math.sin(T*1.5+i)*.002}fg.attributes.position.needsUpdate=true}
 if(!LB.on)VL.forEach((v,k)=>{const u=v.userData;if(!u.tg||v.position.distanceTo(u.tg)<.1){u.wait=(u.wait||0)-1;if(u.wait>0){}else{let i,n=0;do i=Math.random()*N*N|0;while(g.m[i]!==0&&++n<30);const[x,z]=wp(i);const camp=Math.random()<.4;u.tg=(camp?_lp.set(-3+Math.random()*7,0,9+Math.random()*3.5):_lp.set(x+(Math.random()-.5)*.4,0,z+(Math.random()-.5)*.4)).clone();u.wait=0;u.rest=Math.random()<.45?1+Math.random()*2.5:0}}
