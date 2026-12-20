@@ -18,3 +18,4 @@ button.p{background:var(--ac);color:#2a1d00;border-color:var(--ac);font-weight:7
 @keyframes up{to{transform:translate(-50%,-44px);opacity:0}}
 #start{position:fixed;inset:0;z-index:5;background:radial-gradient(#1f4a2a,#08130b);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 #start h1{font-size:40px;margin:0 0 8px}#start p{color:var(--mut);max-width:320px}#start button{font-size:18px;padding:12px 36px;margin-top:14px}
+#tn{padding:5px 10px;background:#0f2216;border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px}#tn:empty{display:none}#tn span{flex:1;min-width:150px}
