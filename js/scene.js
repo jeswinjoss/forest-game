@@ -22,7 +22,7 @@ ta.receiveShadow=tb.receiveShadow=true;ta.frustumCulled=tb.frustumCulled=false;s
 const ring=new THREE.Mesh(new THREE.RingGeometry(.4,.5,24),new THREE.MeshBasicMaterial({color:0xffd34d,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.visible=false;sc.add(ring);
 const GS=new THREE.SphereGeometry(.28,8,6),GC3=new THREE.ConeGeometry(.17,.38,7);
 /* ---------- GLB models (trees, ferns, rocks, stone slope) ---------- */
-const MD={},MQ=[],MF=['tree_large','tree_small','tree_palm','fern','rock','stone_slope'];let mReady=false,mFail=false,PGN=0;const PGT=MF.length+6;function PRG(){PGN++;if(window.onProgress)window.onProgress(PGN/PGT)}
+const MD={},MQ=[],MF=['tree_large','tree_small','tree_palm','fern','rock','stone_slope'];let mReady=false,mFail=false,PGN=0;const PGT=MF.length;function PRG(){PGN++;if(window.onProgress)window.onProgress(PGN/PGT)}
 /* forest tree mix: [model, weight]. Palm is off by default (set weight > 0 to use it) */
 const TREE_MIX=[['tree_large',50],['tree_small',50],['tree_palm',0]];
 function onModels(f){mReady?f():MQ.push(f)}
@@ -53,19 +53,10 @@ L.forEach(([x,z,h,ry,sy],j)=>{const s=h/d.h;o.position.set(x,k=='rock'?-h*.08:0,
 im.frustumCulled=false;sc.add(im)}}
 onModels(()=>{if(typeof updTrees=='function')updTrees()});
 loadModels();
-/* ---------- characters: the boy gardener (player) and villagers ---------- */
-const CH={},CQ=[],CF=[['boy',.62],['char_a',.82],['char_b',.56],['char_c',.6],['char_d',.66],['char_e',.58]],NPC=['char_a','char_b','char_c','char_d','char_e'];let cReady=false;
-function onChars(f){cReady?f():CQ.push(f)}
-function loadChars(){if(!THREE.GLTFLoader){cReady=true;return}const L=new THREE.GLTFLoader();let n=CF.length;const fin=()=>{if(--n==0){cReady=true;CQ.splice(0).forEach(f=>f())}};
-CF.forEach(([k,th])=>L.load('assets/chars/'+k+'.glb',gl=>{PRG();let me;gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(o.isMesh&&!me)me=o});
-const geo=me.geometry.clone();geo.applyMatrix4(me.matrixWorld);geo.computeBoundingBox();const b=geo.boundingBox;geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);geo.computeBoundingSphere();
-const map=me.material.map;if(map){map.encoding=THREE.LinearEncoding;map.anisotropy=LOW?2:4;map.needsUpdate=true}
-CH[k]={geo,h:b.max.y-b.min.y,th,m:new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide})};fin()},undefined,e=>{console.error('Character failed: '+k,e);PRG();fin()}))}
-function charMesh(k,sc2){const d=CH[k];if(!d)return null;const m=new THREE.Mesh(d.geo,d.m);m.scale.setScalar(d.th/d.h*(sc2||1));m.castShadow=!LOW;return m}
-loadChars();
-/* lobby cast: the boy and his neighbours posing in the clearing in front of the camp */
+/* ---------- characters: procedural NPCs (see chars.js) ---------- */
+/* lobby cast: the boy and a handful of neighbours posing in the clearing in front of the camp */
 const CAST=new THREE.Group();sc.add(CAST);
-onChars(()=>{[['char_e',-2.9,11.5,.3],['char_a',-1.7,12.0,.18],['boy',.2,12.5,0,1.15],['char_c',1.9,12.0,-.18],['char_b',3.1,11.5,-.3],['char_d',-.9,11.2,.1]].forEach(([k,x,z,ry,s],i)=>{const m=charMesh(k,(s||1)*1.35);if(!m)return;const w=new THREE.Group();w.add(m);w.position.set(x,0,z);w.rotation.y=ry;w.userData.s0=1;w.userData.i=i;CAST.add(w)})});
+[['elder',-2.9,11.5,.3],['lumberjack',-1.7,12.0,.18],['girl',-.8,11.2,.1],['boy',.2,12.5,0,1.15],['farmer',1.9,12.0,-.18],['traveler',3.1,11.5,-.3]].forEach(([k,x,z,ry,s],i)=>{const ch=CHR.make(CHR.PRESET[k]);ch.scale.multiplyScalar(1.35*(s||1));const w=new THREE.Group();w.add(ch);w.position.set(x,0,z);w.rotation.y=ry;w.userData={ch,i};CAST.add(w)});
 CAST.userData.out=0;
 const FN=90,fp=new Float32Array(FN*3),fg=new THREE.BufferGeometry(),fm=new THREE.PointsMaterial({color:0xffee88,size:.14,transparent:true,opacity:0,depthWrite:false});
 {const r=rnd(3);for(let i=0;i<FN;i++){fp[i*3]=(r()-.5)*20;fp[i*3+1]=.3+r()*1.6;fp[i*3+2]=(r()-.5)*20}fg.setAttribute('position',new THREE.BufferAttribute(fp,3));sc.add(new THREE.Points(fg,fm))}
@@ -85,8 +76,7 @@ if(o.u){const s=cn(.15,.3,0xffd34d,h+.9,4);s.rotation.x=Math.PI;t.add(s);t.userD
 if(o.s>=3){const rg=new THREE.Mesh(RG,ringMat(B[k].pr[0]));rg.rotation.x=-Math.PI/2;rg.position.y=.04;t.add(rg);t.userData.bb=rg}
 extras(t,k,w,h,l);return t}
 function chest(){const t=new THREE.Group();t.add(bx(.4,.25,.28,0xb8731f,.13),bx(.42,.06,.3,0xf2b84b,.28));const s=cn(.1,.2,0xffe08a,.6,4);t.add(s);t.userData.sp=s;return t}
-function mkV(idx){const cnt2={};VL.forEach(q=>cnt2[q.userData.k]=(cnt2[q.userData.k]||0)+1);let k='boy';if(idx>0){const lo=Math.min(...NPC.map(n=>cnt2[n]||0)),c=NPC.filter(n=>(cnt2[n]||0)==lo);k=c[Math.random()*c.length|0]}
-const v=new THREE.Group();v.userData.k=k;v.userData.ph=Math.random()*6;v.visible=!LB.on;const sz=.94+Math.random()*.12;onChars(()=>{const m=charMesh(k,sz);if(m)v.add(m)});
+function mkV(idx){const ch=CHR.make(idx==0?CHR.PRESET.boy:CHR.random()),v=new THREE.Group();v.add(ch);v.userData={ch,ph:Math.random()*6};v.visible=!LB.on;
 if(idx==0)v.position.set(.2,0,11.4);else v.position.set(-1.5+Math.random()*3,0,9.4+Math.random()*2.4);return v}
 function sync3d(){spin.length=0;bob.length=0;FL.length=0;FL.push(...FIX.fl);TW.length=0;
 const isEl=j=>{const q=g.m[j];return q&&q!==1&&B[q.k].el&&!q.d},nbm=i=>{const x=i%N;return(i>=N&&isEl(i-N)?1:0)|(x<N-1&&isEl(i+1)?2:0)|(i<N*N-N&&isEl(i+N)?4:0)|(x>0&&isEl(i-1)?8:0)};
@@ -170,13 +160,13 @@ tmp.copy(nightC).lerp(dayC,d);sc.background.copy(tmp);sc.fog.color.copy(tmp);hem
 fm.opacity=Math.min(1,(1-d)*1.5);winM.color.copy(wD).lerp(wL,1-d);
 if(fm.opacity>.01){for(let i=0;i<FN;i++){fp[i*3]+=Math.cos(T+i)*.003;fp[i*3+1]+=Math.sin(T*1.5+i)*.002}fg.attributes.position.needsUpdate=true}
 if(!LB.on)VL.forEach((v,k)=>{const u=v.userData;if(!u.tg||v.position.distanceTo(u.tg)<.1){u.wait=(u.wait||0)-1;if(u.wait>0){}else{let i,n=0;do i=Math.random()*N*N|0;while(g.m[i]!==0&&++n<30);const[x,z]=wp(i);const camp=Math.random()<.4;u.tg=(camp?_lp.set(-3+Math.random()*7,0,9+Math.random()*3.5):_lp.set(x+(Math.random()-.5)*.4,0,z+(Math.random()-.5)*.4)).clone();u.wait=0;u.rest=Math.random()<.45?1+Math.random()*2.5:0}}
-if(u.rest>0){u.rest-=dt;v.position.y=0;return}
+if(u.rest>0){u.rest-=dt;v.position.y=0;CHR.anim(u.ch,T,dt,false,u.ph);return}
 if(!u.tg)return;_ll.copy(u.tg).sub(v.position);_ll.y=0;const L=_ll.length();if(L>.01){const st=dt*.55,nx=v.position.x+_ll.x/L*st,nz=v.position.z+_ll.z/L*st,cx=Math.floor(nx+8),cz=Math.floor(nz+8);
 if((cx>=0&&cz>=0&&cx<N&&cz<N&&g.m[cz*N+cx]!==0)||((v.position.z<8.2)!=(nz<8.2)&&Math.abs(nx)>.9)){u.tg=null;u.rest=.4;return}
 v.position.x=nx;v.position.z=nz;const ty=Math.atan2(_ll.x,_ll.z);let dy=ty-v.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.rotation.y+=dy*Math.min(1,dt*8)}
-const wv=Math.sin(T*8+u.ph);v.position.y=Math.abs(wv)*.025;v.rotation.z=wv*.05});
+const wv=Math.sin(T*9+u.ph);v.position.y=Math.abs(wv)*.012;CHR.anim(u.ch,T,dt,L>.01,u.ph)});
 if(CAST.visible){const o=CAST.userData.out;if(o>0){CAST.userData.out=o-dt;const q=Math.max(0,CAST.userData.out/.5);CAST.children.forEach(c=>c.scale.setScalar(q||.001));if(CAST.userData.out<=0)CAST.visible=false}
-else CAST.children.forEach(c=>{const i=c.userData.i;c.scale.y=1+Math.sin(T*1.7+i*1.3)*.012;c.rotation.z=Math.sin(T*.9+i)*.015})}
+else CAST.children.forEach(c=>{const i=c.userData.i;c.scale.y=1+Math.sin(T*1.7+i*1.3)*.012;c.rotation.z=Math.sin(T*.9+i)*.015;CHR.anim(c.userData.ch,T,dt,false,i*1.7)})}
 FL.forEach((f,k)=>f.scale.y=.8+.5*Math.abs(Math.sin(T*13+k*2.1)));LT.forEach((p,k)=>p.intensity=(1-d)*(1.6+.4*Math.sin(T*17+k*3)));
 {if(d<.4&&!LB.on&&!document.hidden&&WG.length<3&&Date.now()>nw){const w=mkW(),a=(Math.random()-.5)*1.4;w.position.set(Math.sin(a)*13,0,Math.cos(a)*13);WG.push(w);sc.add(w);nw=Date.now()+(40+Math.random()*50)*1000;if(!wt++)toast('🐺 Wolves come through the south gate! Tap them or build a Watchtower near it')}
 for(const w of WG){if(w.dead)continue;const tx=w.in?.5:0,tz=w.in?.5:8.2,q=new THREE.Vector3(tx-w.position.x,0,tz-w.position.z),L=q.length();if(!w.in&&L<.6){w.in=1;continue}

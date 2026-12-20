@@ -1,12 +1,11 @@
 /* Forest Realm lobby + menus: What's New, How to Play, Settings, About, pause menu. */
-const VER='0.5.0';
+const VER='0.6.0';
 const NEWS=[
-['🏞️','New lobby','A living village backdrop with the Boy Gardener and his neighbours, a proper main menu, and a smooth fly-in when you press Play.'],
-['🎧','Calm forest soundtrack','Wind in the pines, a little brook, birdsong by day, crickets and the odd owl by night, with slow, gentle music over the top. Every volume has its own slider.'],
-['🧑‍🌾','Real characters','The boy and your tenants are now full 3D characters that walk the camp and stop to chat. The old floating blobs are gone.'],
-['✨','Glow rings instead of bubbles','Buildings with goods to collect now glow with a coloured ring on the ground. Tap the building to collect.'],
-['⚡','Faster everywhere','Fences and flowers are drawn in batches, the resolution adapts to your device, and wolves check towers far more cheaply. Character files shrank from 55 MB to under 3 MB.'],
-['⚙️','Settings and menus','Music, ambience and effects volumes, quality mode, an FPS counter, and a pause menu (☰ in the top bar) to get back to the lobby.']];
+['🧑‍🌾','A brand-new cast','All the old characters are gone. The boy and every tenant are new low-poly villagers with their own walk cycle, and they wave, stand and chat in the camp.'],
+['🎲','Every tenant is different','New tenants are rolled at random: skin, hair, hats, scarves, vests, overalls, backpacks, and tools such as axes, shovels, hammers, baskets and lanterns.'],
+['🏞️','Lobby and menus','A living village backdrop, What’s New, How to Play, Settings and a pause menu (☰ in the top bar).'],
+['🎧','Calm forest soundtrack','Wind, a brook, birdsong by day, crickets and owls by night, with gentle music. Separate volume sliders for music, ambience and effects.'],
+['⚡','Lighter and faster','Characters are only 5 draw calls each and need no downloads, so the game loads about 3 MB less. Fences and flowers are batched and resolution adapts to your device.']];
 const SOON=[['🚪','Gate and Stone Wall'],['🏹','Archer Tower and Wolf Trap'],['🌱','Farm with garden beds'],['📋','Tenant list and happiness']];
 const $m=$('modal'),$b=$('mbody');
 function modal(h){$b.innerHTML=h;$m.classList.add('on');$m.scrollTop=0}
@@ -26,8 +25,8 @@ return`<h2>Settings</h2><div class="sub2">Saved automatically</div><h3>Sound</h3
 function lobbyStat(){const el=$('lbStat');if(!stat()){el.innerHTML='A lone boy, a quiet forest and an empty clearing. Your story starts here.';return}
 const q=Q[g.q];el.innerHTML=`🏕️ <b>${ERA[hl()-1]}</b> · Hall L${hl()} · 👥 <b>${g.pop|0}</b> · 🪵 ${g.res.wood|0} · 🪙 ${g.res.gold|0}<br>🎯 ${q?q[0]:'All goals complete'}`}
 function lobbyInit(){$('lbVer').textContent='Forest Realm v'+VER;$('lbBadge').hidden=SET.seen==VER;$('lbNew').hidden=!stat();lobbyStat();$('lbSnd').textContent=mute?'🔇':'🔊';
-const go=$('go'),ld=$('lbLoad');const ready=()=>{if(mFail){go.textContent='Open via http(s) to load models';return}if(mReady&&cReady){go.disabled=false;go.textContent=stat()?'CONTINUE':'PLAY';ld.classList.add('done')}};
-window.onProgress=p=>{$('lbBar').style.width=Math.round(p*100)+'%'};if(typeof PGN!='undefined'&&PGN)window.onProgress(PGN/PGT);onModels(ready);onChars(ready);ready()}
+const go=$('go'),ld=$('lbLoad');const ready=()=>{if(mFail){go.textContent='Open via http(s) to load models';return}if(mReady){go.disabled=false;go.textContent=stat()?'CONTINUE':'PLAY';ld.classList.add('done')}};
+window.onProgress=p=>{$('lbBar').style.width=Math.round(p*100)+'%'};if(typeof PGN!='undefined'&&PGN)window.onProgress(PGN/PGT);onModels(ready);ready()}
 function enterGame(){if(!LB.on)return;AU.start();snd(440,.2);document.getElementById('lobby').classList.add('out');document.body.classList.remove('inlobby');setLobby(false);rs();daily();
 setTimeout(()=>{if(window.pend){toast(window.pend);window.pend=null}else toast(cnt('tent')?'Drag to rotate · pinch to zoom · tap ＋ to build':'You are alone in the forest. Tap trees for logs, then tap ＋ to build a tent')},1800)}
 function toLobby(){closeModal();save();const fd=$('fade');fd.classList.add('on');setTimeout(()=>{shop=false;sel=null;info=null;draw();document.body.classList.add('inlobby');setLobby(true);lobbyInit();document.getElementById('lobby').classList.remove('out');fd.classList.remove('on')},380)}
