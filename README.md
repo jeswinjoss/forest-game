@@ -46,3 +46,6 @@ Upload the whole folder to any static host:
 ## Notes
 - three.js is loaded from cdnjs/jsdelivr. To self-host, download three.min.js, OrbitControls.js and GLTFLoader.js (all r128) into a js/vendor folder and change the two script tags in index.html.
 - Progress is saved in the browser (localStorage key `forestRealm1`).
+
+## Livelihood layer (js/livelihood.js)
+Survival start (dense forest, pond water, fruit, campfire, tents), 4-house limit, fences, Town Hall (Hall L2), roads, police, fire & rescue, post, industry, railway, crime and fire events, construction sites, level looks, Hall up to L10. Save key: `livelihood7`.
