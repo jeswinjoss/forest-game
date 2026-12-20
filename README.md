@@ -49,3 +49,6 @@ Upload the whole folder to any static host:
 
 ## Livelihood layer (js/livelihood.js)
 Survival start (dense forest, pond water, fruit, campfire, tents), 4-house limit, fences, Town Hall (Hall L2), roads, police, fire & rescue, post, industry, railway, crime and fire events, construction sites, level looks, Hall up to L10. Save key: `livelihood7`.
+
+## v8
+Tent removed (houses only). Sky: assets/sky (Grab3D Cozy Sky day/sunset/night, CC0) blended by time of day in js/polish.js. js/icons.js swaps every emoji for an SVG icon (edit the I map to restyle). Mobile layout, Collect all, auto-claim quests.
