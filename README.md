@@ -23,6 +23,12 @@ Upload the whole folder to any static host:
 - js/scene.js: three.js scene, buildings, day/night, villagers, wolves
 - js/main.js: save/load, offline progress, game loop start
 
+## 3D models
+- assets/models/*.glb: tree_large, tree_small, tree_palm, fern, rock, stone_slope (optimised from the original uploads: 512px JPEG textures, simplified meshes).
+- Models load over HTTP, so run a local server (python3 -m http.server); opening index.html straight from disk will not load them.
+- Forest mix is set by TREE_MIX at the top of the model section in js/scene.js (palm is off by default).
+- stone_slope is the 'Stone Slope' building element (Hall L2), the base piece for fences and walls.
+
 ## Notes
-- three.js is loaded from cdnjs/jsdelivr. To self-host, download three.min.js (r128) and OrbitControls.js (r128) into a js/vendor folder and change the two script tags in index.html.
+- three.js is loaded from cdnjs/jsdelivr. To self-host, download three.min.js, OrbitControls.js and GLTFLoader.js (all r128) into a js/vendor folder and change the two script tags in index.html.
 - Progress is saved in the browser (localStorage key `forestRealm1`).
