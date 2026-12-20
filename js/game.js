@@ -35,7 +35,7 @@ const m=l?Math.pow(1.8,l):1;for(const r in B[k].c)o[r]=Math.round(B[k].c[r]*m);r
 const tm=(k,l)=>k=='hall'?HT[l-1]:(l?B[k].t*Math.pow(2.2,l):B[k].t),mu=l=>1+.7*(l-1);
 function cap(){let c=250*Math.pow(2,hl()-1);g.m.forEach(o=>{if(o&&o.k=='ware'&&!o.d)c+=B.ware.w*o.l});return c}
 function housing(){let h=0;g.m.forEach(o=>{if(!o||o.d||o===1)return;if(o.k=='hall')h+=o.l;else if(B[o.k].h)h+=B[o.k].h*mu(o.l)|0});return h}
-const RENT=()=>1+.2*hl(),ADT=120000,AGAP=9000;let note='';
+const RENT=()=>(1+.2*hl())*(1+.1*((g.city&&g.city.l)|0)),ADT=120000,AGAP=9000;let note='';
 const beds=()=>Math.max(0,housing()-1),ten=()=>Math.max(0,(g.pop|0)-1),vac=()=>Math.max(0,housing()-(g.pop|0)),adCost=()=>g.ads?2+vac():0;
 function step(s){g.t+=s*1000;
 g.m.forEach(o=>{if(!o||o===1)return;if(o.d&&g.t>=o.d){o.d=0;if(!B[o.k].el)note='🔨 '+B[o.k].n+' is ready!'}if(o.u&&g.t>=o.u){o.l++;o.u=0;note='⬆️ '+B[o.k].n+' upgraded to level '+o.l+'!'}});
@@ -53,7 +53,7 @@ function f(s){s=Math.ceil(s);if(s<60)return s+'s';if(s<3600)return(s/60|0)+'m '+
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2800)}
 function snd(fr,d=.12,ty='sine'){if(!mute)AU.blip(fr,d,ty)}
 function pop(t,x,z){const v=new THREE.Vector3(x,1,z).project(cam),e=document.createElement('div');e.className='pp';e.textContent=t;e.style.left=(v.x+1)/2*W.clientWidth+'px';e.style.top=(1-v.y)/2*W.clientHeight+'px';W.appendChild(e);setTimeout(()=>e.remove(),1200)}
-function place(i){const b=B[sel];if(hl()<b.u)return;if(sel!='cabin'&&!cnt('cabin')){toast('Build a house first. Shelter keeps the boy alive');sel=null;draw();return}if(!b.el&&bz()>=bt()){toast('All builders are busy');return}const c=cst(sel,0);if(!afford(c)){toast('Not enough resources');snd(180);return}
+function place(i){const b=B[sel];if(hl()<b.u)return;if(sel!='cabin'&&sel!='mud'&&!cnt('cabin')){toast('Build a house first. Shelter keeps the boy alive');sel=null;draw();return}if(!b.el&&bz()>=bt()){toast('All builders are busy');return}const c=cst(sel,0);if(!afford(c)){toast('Not enough resources');snd(180);return}
 pay(c);g.m[i]={k:sel,l:1,d:b.el?0:g.t+tm(sel,0)*1000,u:0,s:0};snd(330);const[x,z]=wp(i);pop('🔨',x,z)}
 function pubAd(){if(g.ad){toast('An ad is already running');return}if(vac()<1){toast('No free beds. Build or upgrade houses');return}if(g.res.food<10){toast('Stock some food first. Tenants leave when hungry');snd(180);return}const c=adCost();if(g.res.gold<c){toast('Need '+c+' 🪙 to publish the ad');snd(180);return}g.res.gold-=c;g.ads=(g.ads|0)+1;g.ad={e:g.t+ADT,nx:g.t+4000,n:0};snd(520,.2);toast('📢 Ad published online! Tenants will start arriving');draw()}
 function getRent(){const a=Math.min(g.rent|0,cap()-g.res.gold|0);if(a<1){toast(g.rent>=1?'Storage full. Build a Warehouse':'No rent to collect yet');return}g.res.gold+=a;g.rent-=a;snd(520,.1);toast('Collected '+a+' 🪙 rent');draw()}
@@ -82,7 +82,7 @@ const fb=$('fab');fb.textContent=shop?'✕':'＋';fb.className=!shop&&!sel&&!cnt
 shopDraw();
 const o=info!=null&&g.m[info];if(o&&o!==1)bottomInfo();else{info=null;bottomPal()}sync3d()}
 function bottomPal(){setH('bot',sel?`<div>Placing <b>${B[sel].n}</b> · ${B[sel].el?'tap tiles to place pieces':'tap the grass'} · <a href="#" style="color:var(--ac)" onclick="sel=null;draw();return false">${B[sel].el?'done':'cancel'}</a></div>`:'')}
-function card(k){const b=B[k],nt=k!='cabin'&&!cnt('cabin'),lk=hl()<b.u||nt;return`<button class="cd ${lk?'l':''} ${sel==k?'on':''}" data-k="${k}"><div class="e">${b.e}</div><b>${b.n}</b><div class="ds">${DS[k]||''}</div><div class="cost">${lk?(nt?'🔒 Build a house first':'🔒 Hall L'+b.u):chips(cst(k,0))}</div></button>`}
+function card(k){const b=B[k],nt=k!='cabin'&&k!='mud'&&!cnt('cabin'),lk=hl()<b.u||nt;return`<button class="cd ${lk?'l':''} ${sel==k?'on':''}" data-k="${k}"><div class="e">${b.e}</div><b>${b.n}</b><div class="ds">${DS[k]||''}</div><div class="cost">${lk?(nt?'🔒 Build a house first':'🔒 Hall L'+b.u):(Object.keys(b.c||{}).length?chips(cst(k,0)):'<span class="fr">FREE</span>')}</div></button>`}
 function shopDraw(){const s=$('shop');s.className=shop?'on':'';if(!shop){setH('sp','');return}const C=CATS.find(x=>x[0]==tab)||CATS[0];
 setH('sp',`<div class="tabs">${CATS.map(x=>`<button class="tab ${x[0]==tab?'on':''}" data-tab="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div><div class="sc">`+
 C[3].map(([h,ks])=>`<div class="sub">${h}</div><div class="grid">${ks.map(card).join('')}</div>`).join('')+
@@ -97,4 +97,4 @@ else a=`<div class="cost">Upgrade to L${l+1}: ${chips(cst(o.k,l))} · ${f(tm(o.k
 setH('bot',`<div id="info"><h3>${b.e} ${b.n} · Level ${l}</h3><div>${d}</div>${a}<div class="row"><button onclick="info=null;draw()">Close</button>${o.k!='hall'?`<button onclick="del(${info})">Remove</button>`:''}</div></div>`)}
 $('hud').onclick=e=>{if(e.target.id=='mt'){mute=!mute;SET.mute=mute?1:0;saveSet();AU.setMuted(mute);draw()}else if(e.target.id=='mn'){gameMenu()}else if(e.target.id=='fs'){const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}};
 $('fab').onclick=()=>{shop=!shop;if(shop){info=null;snd(440,.08)}draw()};
-$('shop').onclick=e=>{if(e.target.id=='shop'){shop=false;draw();return}const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;snd(500,.05);draw();return}const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;if(k!='cabin'&&!cnt('cabin')){toast('Build a house first');return}if(hl()<B[k].u){toast('Unlocks at Town Hall level '+B[k].u);return}sel=sel==k?null:k;shop=false;draw()}};
+$('shop').onclick=e=>{if(e.target.id=='shop'){shop=false;draw();return}const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;snd(500,.05);draw();return}const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;if(k!='cabin'&&k!='mud'&&!cnt('cabin')){toast('Build a house first');return}if(hl()<B[k].u){toast('Unlocks at Town Hall level '+B[k].u);return}sel=sel==k?null:k;shop=false;draw()}};

@@ -1,6 +1,10 @@
 /* Forest Realm lobby + menus: What's New, How to Play, Settings, About, pause menu. */
-const VER='0.6.0';
+const VER='0.7.0';
 const NEWS=[
+['⚡','Compact header','Resources and population sit in one slim row. Tap the level badge to drop down the full city panel: water, crime, tenants, rent, builders, ads, sound and menu.'],
+['🛣️','Free Dirt Road','Civic now starts with a free Dirt Road. You can lay 20 plus 10 per Town Hall level for free (40 at Hall L2). Dirt roads count for the road goal.'],
+['🏠','Move anything','Tap any building, light, road or fence and press Move, then tap an empty tile. Moving is free.'],
+['🏛️','Colonise your city','Build the charter (Hall L2, 4 houses, well, campfire, 4 lamps, 6 roads, police, fire and rescue) to unlock Colonise. It arranges the whole town into streets, lights and houses facing the road. Then upgrade it up to Grand City.'],
 ['🧑‍🌾','A brand-new cast','All the old characters are gone. The boy and every tenant are new low-poly villagers with their own walk cycle, and they wave, stand and chat in the camp.'],
 ['🎲','Every tenant is different','New tenants are rolled at random: skin, hair, hats, scarves, vests, overalls, backpacks, and tools such as axes, shovels, hammers, baskets and lanterns.'],
 ['🏞️','Lobby and menus','A living village backdrop, What’s New, How to Play, Settings and a pause menu (☰ in the top bar).'],
