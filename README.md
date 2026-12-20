@@ -52,3 +52,12 @@ Survival start (dense forest, pond water, fruit, campfire, tents), 4-house limit
 
 ## v8
 Tent removed (houses only). Sky: assets/sky (Grab3D Cozy Sky day/sunset/night, CC0) blended by time of day in js/polish.js. js/icons.js swaps every emoji for an SVG icon (edit the I map to restyle). Mobile layout, Collect all, auto-claim quests.
+
+## v11 (js/cityplan.js, js/v11.js)
+- Compact header: one slim row (wood, stone, food, gold, population) plus a level badge. Tap the badge to drop down water, crime, tenants, rent, builders, storage, alerts, Collect, Publish ad, City, sound, full screen and Menu. A red dot on the badge means something needs attention.
+- Free Dirt Road (Civic tab): no cost, limit = 20 + 10 per Town Hall level (30 at L1, 40 at L2 ... 120 at L10). Planned city streets do not count against the limit. Dirt roads count for the "4 Roads" goal.
+- Move: tap any building, light, road or fence, press Move, then tap an empty tile. Free. The Town Hall cannot be moved.
+- Colonise (City button under Rewards, or the drop-down): unlocks when the charter is complete (Hall L2, 4 houses, well, campfire, 4 lamps, 6 roads, police, fire and rescue). It rearranges every building into a planned grid (avenue from the gate, cross streets, free street lights, fence ring, towers by the gate, civic near the Hall, homes in the middle, production outside), clears trees in the area for wood, and turns each building to face the nearest street. Undo is available.
+- City upgrades: Village Plan (free) -> District Plan (Hall L3, 300 wood, 150 stone, 60 gold) -> Grand City (Hall L5, 800 wood, 500 stone, 250 gold, paved stone streets). Each tier gives +10% rent and slowly lowers crime.
+- Layout logic is pure JS in js/cityplan.js (CP.plan, CP.arrange) and can be tested in Node.
+- Villagers can now walk on roads.
