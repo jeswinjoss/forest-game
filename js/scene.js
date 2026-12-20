@@ -7,12 +7,12 @@ const GT=new THREE.CylinderGeometry(.07,.07,.3,6),GC1=new THREE.ConeGeometry(.32
 const K={fence:[0x8a6a3f,0x555555,.4,'f'],tent:[0xe0883a,0,.7,'c'],lumber:[0x8b5a2b,0x5b3a1a,.4,'p'],forage:[0x7a9b3a,0xb0413e,.35,'p'],cabin:[0xa9743f,0x6b3a2a,.5,'p'],quarry:[0x8a8f98,0x555555,.3,'f'],farm:[0xd9b84a,0x6a8f2a,.12,'f'],ware:[0xb5a38a,0x7a4b3a,.5,'p'],house:[0xe9e2d0,0xb23a3a,.6,'p'],market:[0xf0c987,0x3a7bd5,.45,'p'],apt:[0xcfd6e0,0x777777,1.5,'f'],bank:[0xf3efe6,0xb8962e,.9,'f'],tower:[0x9a8f80,0x7a2f2f,1.1,'f'],hall:[0xd8c9a8,0x2f6fb0,1,'p'],slope:[0x8a8478,0x555555,.7,'f']};
 const AUTO_LOW=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||Math.min(innerWidth,innerHeight)<700,LOW=SET.q=='low'?true:SET.q=='high'?false:AUTO_LOW,LB={on:true,k:1,tw:null,look:new THREE.Vector3(.2,.8,11.8)};
 const W=$('w');let ren;try{ren=new THREE.WebGLRenderer({antialias:!LOW,powerPreference:'high-performance'})}catch(e){throw new Error('WebGL is not available in this viewer. Open the link in Chrome or Safari.')}
-const PRM=Math.min(devicePixelRatio||1,LOW?1.5:2);let PR=PRM;ren.setPixelRatio(PR);ren.shadowMap.enabled=!LOW;ren.shadowMap.type=THREE.PCFSoftShadowMap;W.appendChild(ren.domElement);
+const PRM=Math.min(devicePixelRatio||1,LOW?1.25:1.75);let PR=PRM;ren.setPixelRatio(PR);ren.shadowMap.enabled=!LOW;ren.shadowMap.type=THREE.PCFSoftShadowMap;W.appendChild(ren.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x9fd8ef);sc.fog=new THREE.Fog(0x9fd8ef,22,50);
 const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.set(8,10,13);
 const oc=new THREE.OrbitControls(cam,ren.domElement);oc.target.set(.5,0,.5);oc.enableDamping=true;oc.maxPolarAngle=1.35;oc.minDistance=5;oc.maxDistance=24;
 const hemi=new THREE.HemisphereLight(0xffffff,0x4a7a4a,.8),sun=new THREE.DirectionalLight(0xfff2d0,.8);sc.add(hemi,sun);
-sun.castShadow=true;sun.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);sun.shadow.bias=-.0004;const sh=sun.shadow.camera;sh.left=sh.bottom=-12;sh.right=sh.top=12;
+sun.castShadow=true;sun.shadow.mapSize.set(LOW?1024:1536,LOW?1024:1536);sun.shadow.bias=-.0004;const sh=sun.shadow.camera;sh.left=sh.bottom=-12;sh.right=sh.top=12;
 const gd=new THREE.Mesh(new THREE.PlaneGeometry(120,120),mat(0x4a7d3f));gd.rotation.x=-Math.PI/2;gd.position.y=-.03;sc.add(gd);
 const pond=new THREE.Mesh(new THREE.CylinderGeometry(3,3,.05,24),new THREE.MeshLambertMaterial({color:0x3b8fd0,transparent:true,opacity:.85}));pond.position.set(11,-.08,-5);sc.add(pond);
 const winM=new THREE.MeshBasicMaterial({color:0x4a4a40}),root=new THREE.Group(),G=[],cur=[],spin=[],bob=[],sway=[],VL=[];sc.add(root);
@@ -158,7 +158,7 @@ camStep(dt,T);
 spin.forEach(s=>s.rotation.y+=dt*3);{const k=1+Math.sin(T*3)*.07;bob.forEach(s=>s.scale.set(k,k,1))}for(let j=FXL.length;j--;){const w=FXL[j],u=w.userData;u.t+=dt;w.rotation.z=Math.min(1.5,u.t*u.t*6);if(u.t>.5)w.scale.setScalar(Math.max(.001,1-(u.t-.5)*3));if(u.t>.85){sc.remove(w);FXL.splice(j,1)}}
 const ph=(Date.now()%240000)/240000*6.283,dr=Math.max(.1,Math.min(1,.5+.7*Math.sin(ph))),d=dr*(1-LB.k)+.92*LB.k;if(((T*2)|0)!=fpsS){fpsS=(T*2)|0;AU.setDay(LB.on?1:dr)}sun.color.setHex(0xfff2d0).lerp(sunGold,LB.k);
 tmp.copy(nightC).lerp(dayC,d);sc.background.copy(tmp);sc.fog.color.copy(tmp);if(window.skyUp)skyUp(d,LB.k);hemi.intensity=.2+.6*d;sun.intensity=.05+.85*d;sun.position.set(Math.cos(ph)*12,6+8*d,Math.sin(ph)*8);
-fm.opacity=Math.min(1,(1-d)*1.5);winM.color.copy(wD).lerp(wL,1-d);
+fm.opacity=Math.min(1,(1-d)*1.5);if(window.wxUp)wxUp(dt,d);winM.color.copy(wD).lerp(wL,1-d);
 if(fm.opacity>.01){for(let i=0;i<FN;i++){fp[i*3]+=Math.cos(T+i)*.003;fp[i*3+1]+=Math.sin(T*1.5+i)*.002}fg.attributes.position.needsUpdate=true}
 if(!LB.on)VL.forEach((v,k)=>{const u=v.userData;if(!u.tg||v.position.distanceTo(u.tg)<.1){u.wait=(u.wait||0)-1;if(u.wait>0){}else{let i,n=0;do i=Math.random()*N*N|0;while(g.m[i]!==0&&++n<30);const[x,z]=wp(i);const camp=Math.random()<.4;u.tg=(camp?_lp.set(-3+Math.random()*7,0,9+Math.random()*3.5):_lp.set(x+(Math.random()-.5)*.4,0,z+(Math.random()-.5)*.4)).clone();u.wait=0;u.rest=Math.random()<.45?1+Math.random()*2.5:0}}
 if(u.rest>0){u.rest-=dt;v.position.y=0;CHR.anim(u.ch,T,dt,false,u.ph);return}
