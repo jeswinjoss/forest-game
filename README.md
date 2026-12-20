@@ -19,11 +19,19 @@ Upload the whole folder to any static host:
 - index.html: page shell and script loading order
 - css/style.css: UI styles
 - js/errors.js: on-screen error overlay
+- js/audio.js: generated forest ambience + music (no audio files) and the saved settings
+- js/lobby.js: lobby, What's New, How to Play, Settings, About and the in-game pause menu
 - js/game.js: game data, economy, building rules, HUD and panels
 - js/scene.js: three.js scene, buildings, day/night, villagers, wolves
 - js/main.js: save/load, offline progress, game loop start
 
+## Assets
+- assets/models: trees, ferns, rocks, stone slope.
+- assets/chars: the Boy Gardener (player) and five villagers (optimised from the originals, about 2.8 MB total).
+
 ## UI
+- Lobby: a live 3D backdrop with the cast, Play/Continue, New Game, What's New, How to Play, Settings and About. The ☰ button in the game's top bar opens the pause menu.
+- Settings: music, ambience and effects volume, Auto/High/Battery-saver graphics, FPS counter. Saved under `forestRealmSet`.
 - The 3D view fills the whole screen. Tap the round + button (bottom right) to open the build menu: Buildings, Security (fencing) and Defence tabs.
 - The ⛶ button in the top bar toggles full screen where the browser supports it.
 - On phones/tablets (coarse pointer or small screens) the game runs in a lighter mode: no shadows, no point lights, fewer background trees.
