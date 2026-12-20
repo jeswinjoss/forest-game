@@ -8,7 +8,7 @@ rescue:{n:'Fire & Rescue',e:'🚒',u:2,c:{wood:140,stone:70},t:100},post:{n:'Pos
 industry:{n:'Industry',e:'🏭',u:5,c:{wood:300,stone:250,gold:100},t:600,pr:['gold',30]},station:{n:'Railway Station',e:'🚉',u:6,c:{wood:500,stone:400,gold:300},t:1200,pr:['gold',45]}});
 
 Object.assign(K,{fire:[0x4a3a2a,0,.1,'f'],well:[0x8d9096,0x7a2f2f,.35,'p'],road:[0x4a4c52,0,.02,'f'],police:[0xcfd8e8,0x2a4a9a,.8,'p'],rescue:[0xd9453a,0x888888,.8,'f'],post:[0xf0e0c0,0xc0392b,.6,'p'],industry:[0x8a8f98,0x444444,.9,'f'],station:[0xe8dcc8,0x7a2f2f,.8,'p']});
-Object.assign(DS,{fire:'Warmth · saves food',well:'Water for your people',cabin:'Shelter · +5 beds · max 4 before Town Hall',road:'Links up. Needs stone',police:'Cuts crime',rescue:'Stops fire damage',post:'Small gold income',industry:'Big gold income',station:'Visitors + gold'});
+Object.assign(DS,{lumber:'Makes logs · helps the forest regrow',fire:'Warmth · saves food',well:'Water for your people',cabin:'Shelter · +5 beds · max 4 before Town Hall',road:'Links up. Needs stone',police:'Cuts crime',rescue:'Stops fire damage',post:'Small gold income',industry:'Big gold income',station:'Visitors + gold'});
 RI.water='💧';
 CATS.length=0;CATS.push(['build','🏠','Homes',[['Shelter',['cabin','house','apt','fire','well']],['Production',['lumber','forage','quarry','farm','industry']],['Trade',['ware','market','bank','post']]],[]],
 ['civic','🏛️','Civic',[['Services',['road','police','rescue','station']]],[]],['sec','🧱','Security',[['Fencing',['fence','slope']],['Towers',['tower']]],[]]);
@@ -25,9 +25,9 @@ g.wt=Math.max(0,Math.min(100,g.wt+(4*W-(1.3+.15*Math.max(0,g.pop-1)))*p));
 if(g.wt<=0){g.res.food=Math.max(0,g.res.food-1.5*p);g.dry=(g.dry|0)+s;while(g.dry>=120&&g.pop>=2){g.pop--;g.dry-=60;note='😞 A tenant left: no water'}}else g.dry=0;
 g.res.food=Math.min(cap(),g.res.food+F*.15*p);
 const tg=Math.min(100,Math.max(0,(g.pop-5)*3))*(1-Math.min(.9,.3*P+(hl()>=2?.1:0)));g.cr+=(tg-g.cr)*Math.min(1,p*.3);
-if(g.cr>35&&Math.random()<p*.25){const a=Math.round(g.res.gold*.12);if(a>0){g.res.gold-=a;note='🦹 Thieves stole '+a+' 🪙! Build a Police Station'}}
-if(g.cr>70&&g.pop>=2&&Math.random()<p*.2){g.pop--;note='😨 A tenant left: too much crime'}
-if(g.pop>8&&Math.random()<p*.12){if(R)note='🚒 Fire & Rescue put out a fire';else{const a=Math.round(g.res.wood*.2),b=Math.round(g.res.stone*.2);g.res.wood-=a;g.res.stone-=b;note='🔥 Fire destroyed '+a+' 🪵 '+b+' 🪨! Build Fire & Rescue'}}}
+if(!window.OFFL&&g.cr>35&&Math.random()<p*.25){const a=Math.round(g.res.gold*.12);if(a>0){g.res.gold-=a;note='🦹 Thieves stole '+a+' 🪙! Build a Police Station'}}
+if(!window.OFFL&&g.cr>70&&g.pop>=2&&Math.random()<p*.2){g.pop--;note='😨 A tenant left: too much crime'}
+if(!window.OFFL&&g.pop>8&&Math.random()<p*.12){if(R)note='🚒 Fire & Rescue put out a fire';else{const a=Math.round(g.res.wood*.2),b=Math.round(g.res.stone*.2);g.res.wood-=a;g.res.stone-=b;note='🔥 Fire destroyed '+a+' 🪵 '+b+' 🪨! Build Fire & Rescue'}}}
 const _st=step;step=function(s){_st(s);lv(s)};
 const _tap=tap;tap=function(i){const w=g.m[i]===1;_tap(i);if(w&&g.m[i]===0&&Math.random()<.35){const[x,z]=wp(i);g.res.food=Math.min(cap(),g.res.food+4);g.fruit=(g.fruit|0)+1;setTimeout(()=>pop('+4 🍎',x,z),250)}};
 const _pl=place;place=function(i){if(sel=='cabin'&&hl()<2&&g.m.filter(o=>o&&o.k=='cabin').length>=4){toast('Only 4 houses until the Town Hall is built');return}_pl(i)};

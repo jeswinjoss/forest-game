@@ -11,7 +11,7 @@ const TIER=[null,
 const dh=i=>{const x=i%N,y=i/N|0;return(x-H)*(x-H)+(y-H)*(y-H)+(x+y*.01)*.001};
 const dg=i=>{const x=i%N,y=i/N|0;return(x-H)*(x-H)+(y-15)*(y-15)+i*1e-6};
 /* order buildings are given the plots nearest the Hall */
-const PRI=['post','police','rescue','market','bank','ware','station','well','fire','cabin','house','apt','farm','forage','lumber','quarry','industry'];
+const PRI=['post','police','rescue','market','bank','ware','station','well','fire','cabin','house','apt','farm','forage','lumber','nursery','quarry','industry'];
 const DIRS=[[0,1,0],[0,-1,2],[1,0,1],[-1,0,3]];
 
 function plan(t){

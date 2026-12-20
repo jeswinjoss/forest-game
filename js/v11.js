@@ -34,7 +34,7 @@ const _b=bld;bld=function(o,nb){let t;
 function hideDecor(r){const z0=new THREE.Matrix4().makeScale(0,0,0);DEC.forEach(d=>{let c=0;d.pts.forEach(([x,z],j)=>{const cx=Math.floor(x+8),cy=Math.floor(z+8);if(cx>=r[0]&&cx<=r[1]&&cy>=r[2]&&cy<=r[3]){d.im.setMatrixAt(j,z0);c=1}});if(c)d.im.instanceMatrix.needsUpdate=true})}
 
 /* ================= Move ================= */
-let mv=null;
+let mv=null;window.isMoving=()=>!!mv;
 const mvRing=new THREE.Mesh(new THREE.RingGeometry(.36,.5,28),new THREE.MeshBasicMaterial({color:0x66ccff,side:THREE.DoubleSide,transparent:true,opacity:.95,depthWrite:false}));mvRing.rotation.x=-Math.PI/2;mvRing.visible=false;sc.add(mvRing);
 function clearBot(){const e=$('bot');e.innerHTML='';e._h=null;e._mv=null}
 window.startMove=function(){const o=g.m[info];if(!live(o)||o.k=='hall')return;if(o.d||o.u){toast('Finish the work first, then move it');return}mv={i:info,o};info=null;sel=null;shop=false;draw()};
