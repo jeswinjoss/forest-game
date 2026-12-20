@@ -61,3 +61,12 @@ Tent removed (houses only). Sky: assets/sky (Grab3D Cozy Sky day/sunset/night, C
 - City upgrades: Village Plan (free) -> District Plan (Hall L3, 300 wood, 150 stone, 60 gold) -> Grand City (Hall L5, 800 wood, 500 stone, 250 gold, paved stone streets). Each tier gives +10% rent and slowly lowers crime.
 - Layout logic is pure JS in js/cityplan.js (CP.plan, CP.arrange) and can be tested in Node.
 - Villagers can now walk on roads.
+
+## v12 (js/regrow.js, js/v12.js)
+- **Auto tree regrowth** (fixes the zero-wood dead end): when the forest runs low, saplings sprout on OLD TREE SPOTS only (tiles of the original forest), never on occupied tiles, never inside the planned city, preferring the outskirts. They grow into trees in about 2.5 min (about 1 min in an emergency: wood under 20 and no Lumber Camp). Tap a sapling to water it (2 times, faster). Lumber Camps, Tree Nurseries, rain and spring speed it up. Toggle in Town. Pure logic in js/regrow.js (`FG`), tuned by `FG.T`.
+- **Tree Nursery** (Hall L2): faster saplings plus a little wood.
+- **Seasons**: 20 min of game time each (Spring, Summer, Autumn, Winter): growth and production bonuses, a hungrier winter, tinted ground.
+- **Town hub** (right-side button): season, forest stats, Decrees (Rain Ritual, Timber Rush, Harvest Feast), Trading Post with a travelling merchant, 15 Achievements.
+- **Alpha wolves**: every 5th wolf has 3 HP and a 6x bounty.
+- **Fixes and perf**: geometries of rebuilt buildings are now disposed (GPU memory leak), fewer per-frame allocations, shadows update every other frame, no theft/fire/crime losses while away (`window.OFFL`), wrong "tent" hint removed.
+- New save fields (all optional, old saves upgrade on load): `sp, sn, fx, dc, ach, ss, grown, watered, trades, decrees, ws, alpha, mc, nm, noRg`.
