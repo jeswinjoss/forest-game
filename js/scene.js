@@ -131,7 +131,7 @@ const sp=bx(.05,.7,.05,fc,.35);sp.position.x=1.5;sp.position.z=9.4;const sb=bx(.
 [0,1,2].forEach(j=>{const m=mk(new THREE.CylinderGeometry(.05,.05,.45,6),0x5a3d22,.07);m.rotation.z=Math.PI/2;m.rotation.y=j*1.05;m.position.x=-4;m.position.z=10.5;sc.add(m)});
 for(let j=0;j<6;j++){const m=mk(new THREE.DodecahedronGeometry(.08),0x8d9096,.06);m.position.x=-4+Math.cos(j)*.38;m.position.z=10.5+Math.sin(j)*.38;sc.add(m)}
 sc.add(fireG(-4,.1,10.5,FIX,7));
-[[-5.6,10.2],[-5.2,11.3]].forEach(([x,z])=>{const m=cn(.5,.8,0xe0883a,.4,6);m.position.x=x;m.position.z=z;m.castShadow=true;sc.add(m)})}
+}
 {const r=rnd(21),fcs=[0xffffff,0xffd34d,0xff8fb0,0xb58aff],sg=new THREE.SphereGeometry(.035,5,4),bg=new THREE.SphereGeometry(.13,6,5),cg=new THREE.ConeGeometry(.04,.14,4),o=new THREE.Object3D(),L=[[],[],[],[],[],[]];
 for(let k=0;k<200;k++){const x=Math.floor(r()*16)-7.5+(r()<.5?-.4:.4),z=Math.floor(r()*16)-7.5+(r()<.5?-.4:.4),v=r();if(v<.7)L[k%4].push([x,.06,z]);else if(v<.85)L[4].push([x,.1,z]);else L[5].push([x,.07,z])}
 L.forEach((A,gi)=>{if(!A.length)return;const geo=gi<4?sg:gi==4?bg:cg,im=new THREE.InstancedMesh(geo,mat(gi<4?fcs[gi]:gi==4?0x2f7a30:0x3f9a3a),A.length);A.forEach((q,j)=>{o.position.set(q[0],q[1],q[2]);o.updateMatrix();im.setMatrixAt(j,o.matrix)});im.frustumCulled=false;im.castShadow=gi==4&&!LOW;sc.add(im)})}
