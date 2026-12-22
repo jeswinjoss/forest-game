@@ -144,3 +144,20 @@ body.inlobby #qb{display:none!important}html,body{height:100dvh}
 .tk.sea .gi{width:34px;height:34px}.tk .gi{width:22px;height:22px}.tk.sea small{font-weight:400}
 .tk button{min-height:34px}
 .seg{margin:6px 0 4px}
+/* v14: title fit, lobby polish, no overlaps */
+.logo h1{font-size:clamp(34px,4.8vw,60px)!important;filter:drop-shadow(0 3px 12px #000c)}
+.logo h1 span{width:max-content;padding:0 .08em .04em 0}
+@media (max-width:760px){.logo h1{font-size:12.5vw!important}}
+@media (max-height:520px) and (orientation:landscape){.logo h1{font-size:34px!important}}
+.logo h1::after{content:"";width:180px;height:3px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,#f2c35a,#8fd16a,transparent)}
+.lb-main .mrow button{background:linear-gradient(160deg,#2c5134cc,#10261acc);border:1px solid #f2c35a55;border-radius:16px;backdrop-filter:blur(8px)}
+.lb-main .play{box-shadow:0 0 0 4px #f2c35a33,0 10px 30px #0008;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 8px #f2c35a1f,0 10px 34px #f2c35a66}}
+.statcard{border-left:4px solid #f2c35a!important}
+#lobby::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#ffe9a0 0 2px,transparent 4px) 0 0/190px 230px,radial-gradient(circle,#d8ff9a 0 1.5px,transparent 3px) 70px 90px/260px 170px;animation:fly 24s linear infinite;opacity:.45}
+@keyframes fly{to{background-position:190px -230px,-190px -80px}}
+@media (prefers-reduced-motion:reduce){#lobby::after,.lb-main .play{animation:none}}
+#top{z-index:8}
+body:has(#hd .dd) #qb,body:has(#shop.on) #qb{display:none!important}
+@media (max-width:700px),(max-height:520px){body:has(#bot:not(:empty)) #qb{display:none!important}#qb{top:46%;gap:6px}#qb button{min-height:40px!important;padding:6px 10px}}
+#vbtn{position:relative!important;left:auto!important;bottom:auto!important;border-width:1px!important;border-radius:12px!important;padding:8px 12px!important}
