@@ -1,6 +1,7 @@
-/* Forest Realm lobby + menus: What's New, How to Play, Settings, About, pause menu. */
-const VER='0.8.0';
+/* Livelihood lobby + menus: What's New, How to Play, Settings, About, pause menu. */
+const VER='0.9.0';
 const NEWS=[
+['🏡','Livelihood','New name, a unique model for every building, a village mood bonus, villager orders and a daily gift.'],
 ['🌱','Trees grow back','Never run out of wood again. When the forest runs low, saplings sprout on old tree spots outside your planned city and grow into trees. Tap a sapling to water it. Lumber Camps, Tree Nurseries, rain and spring speed it up. You can switch it off in Town.'],
 ['🌳','Tree Nursery','A new Hall L2 building that grows saplings faster and makes a little wood of its own.'],
 ['🍂','Four seasons','Spring, summer, autumn and winter change the land and your economy: faster trees in spring, big harvests in autumn, a hungry winter.'],
@@ -28,7 +29,7 @@ function howHTML(){return`<h2>How to Play</h2><div class="sub2">Start alone, end
 <h3>The first minutes</h3><ul><li><i>🌲</i>Tap trees to cut logs. Each one gives 3 🪵.</li><li><i>🏠</i>Tap <b>＋</b> and build a House. Without shelter the boy gets hungry twice as fast.</li><li><i>🌱</i>Out of wood? Saplings sprout on old tree spots. Tap one to water it and it grows faster.</li><li><i>📢</i>Publish an ad to invite tenants. Tenants pay rent, collect it from the bar at the top.</li><li><i>🌾</i>Keep food stocked. If it runs out, tenants leave after a short grace period.</li></ul>
 <h3>Growing</h3><ul><li><i>🏛️</i>Upgrade the Town Hall to unlock bigger buildings and more builders.</li><li><i>✨</i>A glowing ring under a building means goods are ready. Tap it to collect.</li><li><i>🏚️</i>Warehouses raise your storage limit.</li><li><i>🐺</i>Wolves come at night through the south gate. Tap them, or build a Watchtower. Big alpha wolves need 3 taps.</li><li><i>🍂</i>Seasons change every 20 minutes of play. Open <b>Town</b> for decrees, trading and awards.</li></ul>
 <h3>Controls</h3><ul><li><i>👆</i>Drag to rotate the view, pinch or scroll to zoom.</li><li><i>🎁</i>Tap treasure chests when they appear. Come back daily for a streak reward.</li><li><i>☰</i>The menu button in the top bar opens Settings and returns to the lobby.</li></ul>`}
-function aboutHTML(){return`<h2>About</h2><div class="sub2">Forest Realm v${VER}</div><p>A small forest city-builder. Your camp keeps working while you are away, and progress is saved on this device.</p><div class="kv"><b>Engine</b><span>three.js r128, plain JavaScript</span><b>Music</b><span>Generated live in your browser, no audio files</span><b>Saves</b><span>Local to this browser</span></div><h3>Playing time</h3><p>${f(g.t/1000)} of game time so far.</p>`}
+function aboutHTML(){return`<h2>About</h2><div class="sub2">Livelihood v${VER}</div><p>A small forest city-builder. Your camp keeps working while you are away, and progress is saved on this device.</p><div class="kv"><b>Engine</b><span>three.js r128, plain JavaScript</span><b>Music</b><span>Generated live in your browser, no audio files</span><b>Saves</b><span>Local to this browser</span></div><h3>Playing time</h3><p>${f(g.t/1000)} of game time so far.</p>`}
 function setHTML(){const sl=(k,l)=>`<label class="sl"><span>${l}</span><input type="range" min="0" max="100" value="${Math.round(SET[k]*100)}" data-s="${k}"><output>${Math.round(SET[k]*100)}%</output></label>`;
 return`<h2>Settings</h2><div class="sub2">Saved automatically</div><h3>Sound</h3>${sl('music','🎵 Music')}${sl('amb','🌿 Ambience')}${sl('sfx','🔔 Effects')}
 <h3>Graphics</h3><div class="seg">${[['auto','Auto'],['high','High'],['low','Battery saver']].map(([v,l])=>`<button data-q="${v}" class="${SET.q==v?'on':''}">${l}</button>`).join('')}</div><div class="note2" id="qn">${AUTO_LOW?'This device is using the light mode in Auto.':'This device is using full quality in Auto.'} Resolution also adapts on its own to keep things smooth.</div>
@@ -36,7 +37,7 @@ return`<h2>Settings</h2><div class="sub2">Saved automatically</div><h3>Sound</h3
 <div class="mact"><button class="danger" data-act="reset">Delete saved game</button></div>`}
 function lobbyStat(){const el=$('lbStat');if(!stat()){el.innerHTML='A lone boy, a quiet forest and an empty clearing. Your story starts here.';return}
 const q=Q[g.q];el.innerHTML=`🏕️ <b>${ERA[hl()-1]}</b> · Hall L${hl()} · 👥 <b>${g.pop|0}</b> · 🪵 ${g.res.wood|0} · 🪙 ${g.res.gold|0}<br>🎯 ${q?q[0]:'All goals complete'}`}
-function lobbyInit(){$('lbVer').textContent='Forest Realm v'+VER;$('lbBadge').hidden=SET.seen==VER;$('lbNew').hidden=!stat();lobbyStat();$('lbSnd').textContent=mute?'🔇':'🔊';
+function lobbyInit(){$('lbVer').textContent='Livelihood v'+VER;$('lbBadge').hidden=SET.seen==VER;$('lbNew').hidden=!stat();lobbyStat();$('lbSnd').textContent=mute?'🔇':'🔊';
 const go=$('go'),ld=$('lbLoad');const ready=()=>{if(mFail){go.textContent='Open via http(s) to load models';return}if(mReady){go.disabled=false;go.textContent=stat()?'CONTINUE':'PLAY';ld.classList.add('done')}};
 window.onProgress=p=>{$('lbBar').style.width=Math.round(p*100)+'%'};if(typeof PGN!='undefined'&&PGN)window.onProgress(PGN/PGT);onModels(ready);ready()}
 function enterGame(){if(!LB.on)return;AU.start();snd(440,.2);document.getElementById('lobby').classList.add('out');document.body.classList.remove('inlobby');setLobby(false);rs();daily();
