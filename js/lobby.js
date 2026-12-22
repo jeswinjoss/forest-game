@@ -1,6 +1,7 @@
 /* Livelihood lobby + menus: What's New, How to Play, Settings, About, pause menu. */
-const VER='0.9.0';
+const VER='0.10.0';
 const NEWS=[
+['🏙️','Complete cities','Colonise now builds missing buildings and lays out an aligned city. Buildings have name signs, and buttons no longer overlap.'],
 ['🏡','Livelihood','New name, a unique model for every building, a village mood bonus, villager orders and a daily gift.'],
 ['🌱','Trees grow back','Never run out of wood again. When the forest runs low, saplings sprout on old tree spots outside your planned city and grow into trees. Tap a sapling to water it. Lumber Camps, Tree Nurseries, rain and spring speed it up. You can switch it off in Town.'],
 ['🌳','Tree Nursery','A new Hall L2 building that grows saplings faster and makes a little wood of its own.'],
